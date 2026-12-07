@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نموذج الأسماء المرشحة لحضور إيدياثون جسور</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              deep: '#1A613F',
+              dark: '#0F3A25',
+              mint: '#48E091',
+              mintHover: '#38CB80',
+              gray: '#A7A9AC',
+              surface: '#E6E7E8',
+              light: '#F4F8F5',
+              cream: '#FAFCFA'
+            }
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            tajawal: ['Tajawal', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #F6F9F7;
+      color: #1F2937;
+      -webkit-font-smoothing: antialiased;
+    }
+    .bg-pattern {
+      background-color: #1A613F;
+      background-image: radial-gradient(#48E091 0.75px, transparent 0.75px), radial-gradient(#48E091 0.75px, #1A613F 0.75px);
+      background-size: 30px 30px;
+      background-position: 0 0, 15px 15px;
+    }
+    .card-shadow {
+      box-shadow: 0 10px 25px -5px rgba(26, 97, 63, 0.08), 0 8px 10px -6px rgba(26, 97, 63, 0.04);
+    }
+    .role-card.selected {
+      border-color: #1A613F;
+      background-color: #F0F9F4;
+      box-shadow: 0 0 0 2px #1A613F;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F1F1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1A613F;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #0F3A25;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- Header Navigation -->
+  <header class="bg-white border-b border-gray-100 sticky top-0 z-40 card-shadow">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+      
+      <!-- Logo & Organization -->
+      <div class="flex items-center gap-4">
+        <img src="/logo.png" alt="شعار جسور - لتعزيز القيم" class="h-12 w-auto object-contain">
+        <div class="hidden sm:block border-r border-gray-200 pr-4">
+          <span class="block text-xs font-semibold text-brand-deep tracking-wide">بوابة الترشيح الرسمية</span>
+          <span class="block text-xs text-gray-400">مكة المكرمة • مسارات شبابية</span>
+        </div>
+      </div>
+
+      <!-- Header Privacy Badge & Admin Link -->
+      <div class="flex items-center gap-3">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80 text-xs font-bold">
+          <i class="fa-solid fa-shield-halved text-brand-deep"></i>
+          <span>سرية تامة للبيانات</span>
+        </div>
+        <button id="adminToggleBtn" class="px-3 py-1.5 text-xs font-semibold text-gray-500 hover:text-brand-deep bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors flex items-center gap-1.5" title="خاص بالمنظمين">
+          <i class="fa-solid fa-lock text-xs"></i>
+          <span class="hidden sm:inline">لوحة المنظمين</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Hero Section with Brand Pattern -->
+  <section class="bg-pattern relative text-white py-12 px-4 sm:px-6 overflow-hidden shadow-inner">
+    <div class="absolute inset-0 bg-gradient-to-r from-brand-dark/95 via-brand-deep/90 to-brand-dark/95"></div>
+    
+    <div class="relative max-w-3xl mx-auto text-center space-y-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-brand-mint/30 text-brand-mint text-xs font-bold mb-1">
+        <i class="fa-solid fa-sparkles"></i>
+        <span>إيدياثون جسور • حاضنة الابتكار الدعوي 2026</span>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight font-cairo">
+        نموذج الأسماء المرشحة لحضور إيدياثون جسور
+      </h1>
+      
+      <p class="text-sm sm:text-base text-gray-200 font-tajawal leading-relaxed">
+        نبني جسور المعرفة، ونفتح أبواب الحوار. نرحب بمشاركتكم في ترشيح نخبة من الكفاءات الوطنية المتميزة من 
+        <span class="text-brand-mint font-bold">الخبراء، الموهوبين، والممارسين</span>
+        للمساهمة في ابتكار مبادرات نوعية للتعريف بالإسلام لزوار المملكة.
+      </p>
+
+      <div class="inline-flex items-center gap-2 text-xs text-brand-mint/90 bg-white/5 px-4 py-1.5 rounded-lg border border-white/10">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>ملاحظة: هذا النموذج مخصص لرفع الترشيحات ولا يتم عرض الأسماء المرشحة حرصاً على خصوصية المرشحين.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Body -->
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 py-10 w-full flex-grow">
+    
+    <!-- Toast Notification Container -->
+    <div id="toast" class="fixed bottom-6 left-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-3 bg-brand-dark text-white px-5 py-3 rounded-xl shadow-2xl border border-brand-mint/40">
+      <div id="toastIcon" class="w-7 h-7 rounded-full bg-brand-mint/20 text-brand-mint flex items-center justify-center">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <div>
+        <h4 id="toastTitle" class="text-sm font-bold">تم بنجاح</h4>
+        <p id="toastMessage" class="text-xs text-gray-300">تم تسجيل بيانات المرشح بسرية تامة.</p>
+      </div>
+    </div>
+
+    <!-- View 1: Nomination Form Card -->
+    <div id="formCard" class="bg-white rounded-2xl card-shadow border border-gray-100 overflow-hidden">
+      
+      <!-- Form Header Ribbon -->
+      <div class="bg-gradient-to-l from-brand-deep to-brand-dark p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-white/10 border border-brand-mint/30 flex items-center justify-center text-brand-mint text-xl">
+            <i class="fa-solid fa-id-card-clip"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold">بيانات المرشح للإيدياثون</h2>
+            <p class="text-xs text-gray-300">يرجى تعبئة الحقول المطلوبة لضمان دقة التواصل وتصنيف المشاركين</p>
+          </div>
+        </div>
+        <span class="self-start sm:self-auto text-xs font-semibold px-3 py-1 rounded-full bg-brand-mint/20 text-brand-mint border border-brand-mint/30">
+          * الحقول الإلزامية محددة
+        </span>
+      </div>
+
+      <!-- The Nomination Form -->
+      <form id="candidateForm" class="p-6 sm:p-8 space-y-6">
+
+        <!-- 1. Full Name (Required) -->
+        <div>
+          <label for="fullName" class="block text-sm font-bold text-gray-800 mb-2 flex items-center justify-between">
+            <span>الاسم الكامل <span class="text-red-500">*</span></span>
+            <span class="text-xs font-normal text-gray-400">الاسم الثلاثي أو الرباعي</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-gray-400">
+              <i class="fa-solid fa-user"></i>
+            </div>
+            <input type="text" id="fullName" required placeholder="مثال: د. عبدالله بن سعد الغامدي" 
+              class="w-full pr-10 pl-4 py-3 bg-gray-50/70 border border-gray-200 rounded-xl focus:bg-white focus:border-brand-deep focus:ring-2 focus:ring-brand-deep/20 transition-all outline-none text-sm text-gray-900 font-medium">
+          </div>
+        </div>
+
+        <!-- 2. Role / Classification (Required) -->
+        <div>
+          <label class="block text-sm font-bold text-gray-800 mb-2 flex items-center justify-between">
+            <span>الصفة <span class="text-red-500">*</span></span>
+            <span class="text-xs font-normal text-gray-400">اختر الصفة الأنسب لملف المرشح</span>
+          </label>
+
+          <!-- Interactive Radio Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            
+            <!-- Role 1: خبير -->
+            <div class="role-card selected relative flex flex-col p-4 rounded-xl border border-gray-200 bg-white cursor-pointer hover:border-brand-deep/50 transition-all" data-value="خبير">
+              <input type="radio" name="candidateRole" value="خبير" checked class="sr-only">
+              <div class="flex items-center justify-between mb-2">
+                <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-base">
+                  <i class="fa-solid fa-award"></i>
+                </div>
+                <span class="role-check text-brand-deep"><i class="fa-solid fa-circle-check text-lg"></i></span>
+              </div>
+              <h4 class="text-base font-bold text-gray-900">خبير</h4>
+              <p class="text-xs text-gray-500 mt-1 leading-relaxed">
+                ذو خبرة استشارية وتخصصية في الدعوة، التقنية، اللغات، أو إدارة المبادرات النوعية.
+              </p>
+            </div>
+
+            <!-- Role 2: موهوب -->
+            <div class="role-card relative flex flex-col p-4 rounded-xl border border-gray-200 bg-white cursor-pointer hover:border-brand-deep/50 transition-all" data-value="موهوب">
+              <input type="radio" name="candidateRole" value="موهوب" class="sr-only">
+              <div class="flex items-center justify-between mb-2">
+                <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-base">
+                  <i class="fa-solid fa-lightbulb"></i>
+                </div>
+                <span class="role-check text-gray-300"><i class="fa-regular fa-circle text-lg"></i></span>
+              </div>
+              <h4 class="text-base font-bold text-gray-900">موهوب</h4>
+              <p class="text-xs text-gray-500 mt-1 leading-relaxed">
+                صاحب أفكار إبداعية وحلول تقنية وتصميمية مبتكرة خارج الصندوق لتجارب الزوار.
+              </p>
+            </div>
+
+            <!-- Role 3: ممارس -->
+            <div class="role-card relative flex flex-col p-4 rounded-xl border border-gray-200 bg-white cursor-pointer hover:border-brand-deep/50 transition-all" data-value="ممارس">
+              <input type="radio" name="candidateRole" value="ممارس" class="sr-only">
+              <div class="flex items-center justify-between mb-2">
+                <div class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-base">
+                  <i class="fa-solid fa-hands-holding-circle"></i>
+                </div>
+                <span class="role-check text-gray-300"><i class="fa-regular fa-circle text-lg"></i></span>
+              </div>
+              <h4 class="text-base font-bold text-gray-900">ممارس</h4>
+              <p class="text-xs text-gray-500 mt-1 leading-relaxed">
+                منخرط ميدانياً في برامج التعريف والتواصل المباشر مع الزوار ويفهم احتياجاتهم.
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 3. Organization / Affiliation (Optional) -->
+        <div>
+          <label for="organization" class="block text-sm font-bold text-gray-800 mb-2 flex items-center justify-between">
+            <span>الجهة التابع لها</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-500 font-semibold">اختياري</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-gray-400">
+              <i class="fa-solid fa-building-columns"></i>
+            </div>
+            <input type="text" id="organization" placeholder="مثال: جامعة أم القرى، جمعية الدعوة، قطاع تقني، أو مستقل..." 
+              class="w-full pr-10 pl-4 py-3 bg-gray-50/70 border border-gray-200 rounded-xl focus:bg-white focus:border-brand-deep focus:ring-2 focus:ring-brand-deep/20 transition-all outline-none text-sm text-gray-900 font-medium">
+          </div>
+        </div>
+
+        <!-- 4. Brief Bio / Summary (Optional) -->
+        <div>
+          <label for="candidateBio" class="block text-sm font-bold text-gray-800 mb-2 flex items-center justify-between">
+            <span>نبذة مختصرة عنه</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-500 font-semibold">اختياري</span>
+          </label>
+          <div class="relative">
+            <textarea id="candidateBio" rows="3" maxlength="400" placeholder="ملخص سريع لأبرز مجالات التميز، المهارات، أو المبادرات السابقة التي عمل عليها المرشح..." 
+              class="w-full p-4 bg-gray-50/70 border border-gray-200 rounded-xl focus:bg-white focus:border-brand-deep focus:ring-2 focus:ring-brand-deep/20 transition-all outline-none text-sm text-gray-900 font-medium resize-none"></textarea>
+          </div>
+          <div class="flex justify-end mt-1">
+            <span id="bioCharCounter" class="text-xs text-gray-400">0 / 400 حرف</span>
+          </div>
+        </div>
+
+        <!-- 5. Contact Phone Number (Required) -->
+        <div>
+          <label for="phoneNumber" class="block text-sm font-bold text-gray-800 mb-2 flex items-center justify-between">
+            <span>رقم التواصل <span class="text-red-500">*</span></span>
+            <span class="text-xs font-normal text-gray-400">يفضل رقم الواتساب لتأكيد الحضور</span>
+          </label>
+          <div class="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-brand-deep focus-within:ring-2 focus-within:ring-brand-deep/20 transition-all bg-gray-50/70">
+            <div class="bg-gray-100/80 px-3.5 py-3 border-l border-gray-200 flex items-center gap-2 text-xs font-bold text-gray-600 select-none">
+              <span class="text-base">🇸🇦</span>
+              <span dir="ltr">+966</span>
+            </div>
+            <input type="tel" id="phoneNumber" required placeholder="05XXXXXXXX" dir="ltr"
+              class="w-full px-4 py-3 bg-transparent outline-none text-sm text-gray-900 font-medium text-right">
+          </div>
+          <p id="phoneError" class="text-xs text-red-500 mt-1 hidden">يرجى إدخال رقم تواصل صحيح (مثال: 0512345678 أو 512345678).</p>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-gray-100">
+          <button type="button" id="resetFormBtn" class="w-full sm:w-auto px-5 py-2.5 text-sm font-semibold text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors">
+            <i class="fa-solid fa-arrow-rotate-right ml-1"></i>
+            تفريغ الحقول
+          </button>
+          <div class="flex items-center gap-3 w-full sm:w-auto">
+            <button type="submit" id="submitBtn" class="w-full sm:w-auto px-8 py-3 bg-brand-deep text-white font-bold rounded-xl shadow-lg shadow-brand-deep/20 hover:bg-brand-dark transition-all duration-200 flex items-center justify-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>إرسال الترشيح</span>
+            </button>
+          </div>
+        </div>
+
+      </form>
+
+    </div>
+
+    <!-- View 2: Confirmation / Success State (Displayed After Submission) -->
+    <div id="successCard" class="hidden bg-white rounded-3xl card-shadow border border-gray-100 p-8 sm:p-12 text-center space-y-6">
+      
+      <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-3xl shadow-inner">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+
+      <div class="space-y-2">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-brand-mint/20 text-brand-dark mb-1">
+          إيدياثون جسور 2026
+        </span>
+        <h3 class="text-2xl font-black text-gray-900 font-cairo">تم استلام الترشيح بنجاح!</h3>
+        <p class="text-sm text-gray-600 max-w-md mx-auto leading-relaxed font-tajawal">
+          شكرًا لمشاركتكم القيمة في ترشيح الكفاءات. تم تسجيل بيانات المرشح بسرية تامة وسيتم مراجعتها من قِبل اللجنة المنظمة للتواصل وتأكيد الحضور.
+        </p>
+      </div>
+
+      <!-- Nominee Confirmation Receipt (Shows only the submitted candidate's own summary, no other names!) -->
+      <div class="bg-gray-50 rounded-2xl p-5 border border-gray-200/80 max-w-md mx-auto text-right space-y-3">
+        <div class="flex items-center justify-between pb-2 border-b border-gray-200 text-xs text-gray-500">
+          <span>حالة الطلب:</span>
+          <span class="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded">مكتمل ومحفوظ</span>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-gray-500 font-medium">الاسم المرشح:</span>
+          <span class="font-bold text-gray-800" id="receiptName">-</span>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-gray-500 font-medium">الصفة:</span>
+          <span class="font-bold text-brand-deep" id="receiptRole">-</span>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-gray-500 font-medium">الجهة:</span>
+          <span class="font-bold text-gray-700" id="receiptOrg">-</span>
+        </div>
+      </div>
+
+      <!-- Action: Nominate another person -->
+      <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="nominateAnotherBtn" class="w-full sm:w-auto px-8 py-3 bg-brand-deep text-white font-bold rounded-xl shadow-lg shadow-brand-deep/20 hover:bg-brand-dark transition-colors flex items-center justify-center gap-2">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>ترشيح اسم آخر</span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- View 3: Organizer Protected Panel (Admin Login / Table - Hidden by Default) -->
+    <div id="adminModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200">
+      <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl transform scale-95 transition-transform duration-200 border border-gray-100 p-6 sm:p-8">
+        
+        <!-- Header -->
+        <div class="flex items-center justify-between pb-4 border-b border-gray-100">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-brand-deep text-white flex items-center justify-center font-bold">
+              <i class="fa-solid fa-shield-keyhole"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-gray-900">لوحة تحكم المنظمين</h3>
+              <p class="text-xs text-gray-400">تصدير وإدارة الترشيحات لجداول Google Drive</p>
+            </div>
+          </div>
+          <button id="closeAdminModalBtn" class="text-gray-400 hover:text-gray-600">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- Password Step (if not logged in) -->
+        <div id="adminLoginStep" class="py-8 text-center space-y-4">
+          <p class="text-xs text-gray-500">أدخل رمز الدخول المخصص لفريق التنظيم لاستعراض وتصدير البيانات:</p>
+          <div class="max-w-xs mx-auto">
+            <input type="password" id="adminPinInput" placeholder="رمز المرور"
+              class="w-full text-center tracking-widest text-lg py-2.5 px-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-brand-deep">
+            <p id="adminPinError" class="text-xs text-red-500 mt-2 hidden">رمز المرور غير صحيح.</p>
+          </div>
+          <button id="adminLoginBtn" class="px-6 py-2.5 bg-brand-deep text-white font-bold text-xs rounded-xl hover:bg-brand-dark transition-colors">
+            تأكيد الدخول
+          </button>
+        </div>
+
+        <!-- Admin Content (shown after login) -->
+        <div id="adminContentStep" class="hidden pt-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-gray-50 p-4 rounded-xl">
+            <div>
+              <span class="text-xs text-gray-500 block">إجمالي الترشيحات المحفوظة:</span>
+              <span class="text-xl font-black text-brand-deep" id="adminTotalCount">0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="copyForSheetsBtn" class="px-4 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold hover:bg-emerald-100 transition-colors flex items-center gap-1.5">
+                <i class="fa-solid fa-copy"></i>
+                <span>نسخ لـ Drive Sheets</span>
+              </button>
+              <button id="downloadCsvBtn" class="px-4 py-2 bg-brand-deep text-white rounded-xl text-xs font-bold hover:bg-brand-dark transition-colors flex items-center gap-1.5">
+                <i class="fa-solid fa-file-csv"></i>
+                <span>تحميل ملف CSV</span>
+              </button>
+            </div>
+          </div>
+          
+          <p class="text-xs text-gray-400 text-center">
+            الواجهة العامة تعمل الآن بوضع الخصوصية التامة ولا تظهر أياً من هذه الأسماء للمستخدمين.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-brand-dark text-white border-t border-white/10 mt-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="/logo2.png" alt="جسور" class="h-8 w-auto object-contain">
+        <span class="text-xs text-gray-300">| نبني جسور المعرفة، ونفتح أبواب الحوار</span>
+      </div>
+      <div class="text-center md:text-left text-xs text-gray-400">
+        جميع الحقوق محفوظة © 2026 • برنامج جسور الدعوي • مسارات شبابية بمكة المكرمة
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    // البيانات تُحفظ على السيرفر (Node.js) وليس في المتصفح
+    let candidates = [];
+    let adminToken = null;
+
+    async function loadCandidates() {
+      if (!adminToken) return;
+      const res = await fetch('/api/admin/candidates', { headers: { Authorization: 'Bearer ' + adminToken } });
+      if (res.status === 401) { adminToken = null; throw new Error('unauthorized'); }
+      candidates = await res.json();
+      document.getElementById('adminTotalCount').textContent = candidates.length;
+    }
+    // Role selection behavior
+    const roleCards = document.querySelectorAll('.role-card');
+    roleCards.forEach(card => {
+      card.addEventListener('click', () => {
+        roleCards.forEach(c => {
+          c.classList.remove('selected');
+          const radio = c.querySelector('input[type="radio"]');
+          if (radio) radio.checked = false;
+          const check = c.querySelector('.role-check');
+          if (check) check.innerHTML = '<i class="fa-regular fa-circle text-lg"></i>';
+        });
+        card.classList.add('selected');
+        const radio = card.querySelector('input[type="radio"]');
+        if (radio) radio.checked = true;
+        const check = card.querySelector('.role-check');
+        if (check) check.innerHTML = '<i class="fa-solid fa-circle-check text-lg"></i>';
+      });
+    });
+
+    // Character counter for bio
+    const bioInput = document.getElementById('candidateBio');
+    const bioCounter = document.getElementById('bioCharCounter');
+    bioInput.addEventListener('input', () => {
+      bioCounter.textContent = bioInput.value.length + ' / 400 حرف';
+    });
+
+    // Phone validation helper
+    const phoneInput = document.getElementById('phoneNumber');
+    const phoneError = document.getElementById('phoneError');
+
+    function isValidSaudiPhone(phone) {
+      const cleaned = phone.replace(/[\s\-\(\)]/g, '');
+      return /^(05|5)[0-9]{8}$/.test(cleaned);
+    }
+
+    // Toast Notification helper
+    function showToast(title, message, isSuccess = true) {
+      const toast = document.getElementById('toast');
+      const toastTitle = document.getElementById('toastTitle');
+      const toastMessage = document.getElementById('toastMessage');
+      const toastIcon = document.getElementById('toastIcon');
+
+      toastTitle.textContent = title;
+      toastMessage.textContent = message;
+      if (isSuccess) {
+        toastIcon.className = 'w-7 h-7 rounded-full bg-brand-mint/20 text-brand-mint flex items-center justify-center';
+        toastIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+      } else {
+        toastIcon.className = 'w-7 h-7 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center';
+        toastIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+      }
+
+      toast.classList.remove('opacity-0', 'translate-y-24', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-24', 'pointer-events-none');
+      }, 3500);
+    }
+
+    // Form Submission
+    const candidateForm = document.getElementById('candidateForm');
+    const formCard = document.getElementById('formCard');
+    const successCard = document.getElementById('successCard');
+
+    candidateForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const name = document.getElementById('fullName').value.trim();
+      const selectedRoleRadio = document.querySelector('input[name="candidateRole"]:checked');
+      const role = selectedRoleRadio ? selectedRoleRadio.value : 'خبير';
+      const organization = document.getElementById('organization').value.trim() || 'مستقل';
+      const bio = bioInput.value.trim() || 'لم يتم إضافة نبذة مسبقة.';
+      const phone = phoneInput.value.trim();
+
+      if (!isValidSaudiPhone(phone)) {
+        phoneError.classList.remove('hidden');
+        phoneInput.focus();
+        showToast('تنبيه في رقم التواصل', 'يرجى كتابة رقم جوال سعودي يبدأ بـ 05 أو 5', false);
+        return;
+      }
+      phoneError.classList.add('hidden');
+
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      try {
+        const res = await fetch('/api/candidates', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, role, organization, bio, phone })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast('تعذر الإرسال', err.error || 'حدث خطأ، حاول مرة أخرى.', false);
+          return;
+        }
+      } catch (err) {
+        showToast('تعذر الإرسال', 'تحقق من اتصالك بالإنترنت وحاول مرة أخرى.', false);
+        return;
+      } finally {
+        submitBtn.disabled = false;
+      }
+
+      // Populate single submission receipt (confidential, no other names shown!)
+      document.getElementById('receiptName').textContent = name;
+      document.getElementById('receiptRole').textContent = role;
+      document.getElementById('receiptOrg').textContent = organization;
+
+      // Switch to success card
+      formCard.classList.add('hidden');
+      successCard.classList.remove('hidden');
+      window.scrollTo({ top: 150, behavior: 'smooth' });
+
+      showToast('تم استلام الترشيح', 'شكرًا لك، تم تسجيل الترشيح بسرية تامة.');
+    });
+
+    // Nominate another candidate button
+    document.getElementById('nominateAnotherBtn').addEventListener('click', () => {
+      candidateForm.reset();
+      bioCounter.textContent = '0 / 400 حرف';
+      phoneError.classList.add('hidden');
+      roleCards[0].click();
+
+      successCard.classList.add('hidden');
+      formCard.classList.remove('hidden');
+      window.scrollTo({ top: 150, behavior: 'smooth' });
+    });
+
+    // Reset Form Button
+    document.getElementById('resetFormBtn').addEventListener('click', () => {
+      candidateForm.reset();
+      bioCounter.textContent = '0 / 400 حرف';
+      phoneError.classList.add('hidden');
+      roleCards[0].click();
+      showToast('تم تفريغ الحقول', 'يمكنك الآن إدخال بيانات مرشح جديد.');
+    });
+
+    // Admin Modal Logic
+    const adminModal = document.getElementById('adminModal');
+    const adminToggleBtn = document.getElementById('adminToggleBtn');
+    const closeAdminModalBtn = document.getElementById('closeAdminModalBtn');
+    const adminPinInput = document.getElementById('adminPinInput');
+    const adminPinError = document.getElementById('adminPinError');
+    const adminLoginBtn = document.getElementById('adminLoginBtn');
+    const adminLoginStep = document.getElementById('adminLoginStep');
+    const adminContentStep = document.getElementById('adminContentStep');
+
+    adminToggleBtn.addEventListener('click', () => {
+      adminModal.classList.remove('hidden');
+      setTimeout(() => {
+        adminModal.classList.remove('opacity-0');
+        adminModal.querySelector('.transform').classList.remove('scale-95');
+      }, 10);
+      if (adminToken) loadCandidates().catch(() => {});
+    });
+
+    function closeAdminModal() {
+      adminModal.classList.add('opacity-0');
+      adminModal.querySelector('.transform').classList.add('scale-95');
+      setTimeout(() => {
+        adminModal.classList.add('hidden');
+      }, 200);
+    }
+
+    closeAdminModalBtn.addEventListener('click', closeAdminModal);
+    adminModal.addEventListener('click', (e) => {
+      if (e.target === adminModal) closeAdminModal();
+    });
+
+    adminLoginBtn.addEventListener('click', async () => {
+      const pin = adminPinInput.value.trim();
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pin })
+        });
+        if (!res.ok) { adminPinError.classList.remove('hidden'); return; }
+        adminToken = (await res.json()).token;
+        await loadCandidates();
+        adminPinError.classList.add('hidden');
+        adminLoginStep.classList.add('hidden');
+        adminContentStep.classList.remove('hidden');
+      } catch (err) {
+        showToast('خطأ', 'تعذر الاتصال بالسيرفر.', false);
+      }
+    });
+
+    // Copy formatted tab-delimited text for Google Sheets (Drive)
+    function copyForSheets() {
+      if (candidates.length === 0) {
+        showToast('تنبيه', 'لا توجد بيانات لنسخها.', false);
+        return;
+      }
+      const header = ["الرقم التعريفي", "اسم المرشح", "الصفة", "الجهة", "رقم التواصل", "النبذة المختصرة", "تاريخ التسجيل"].join("\t");
+      const rows = candidates.map(c => [
+        c.id,
+        c.name,
+        c.role,
+        c.organization,
+        c.phone,
+        '"' + c.bio.replace(/"/g, '""') + '"',
+        c.createdAt
+      ].join("\t"));
+      const tsvContent = [header, ...rows].join("\n");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(tsvContent).then(() => {
+          showToast('تم النسخ بنجاح!', 'تم نسخ البيانات بصيغة متوافقة مع جداول بيانات Google Drive.');
+        }).catch(() => {
+          execCommandCopy(tsvContent);
+        });
+      } else {
+        execCommandCopy(tsvContent);
+      }
+    }
+
+    function execCommandCopy(text) {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-999999px";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم النسخ بنجاح!', 'تم نسخ البيانات بصيغة متوافقة مع جداول بيانات Google Drive.');
+      } catch (err) {
+        showToast('فشل النسخ', 'تعذر النسخ التلقائي للحافظة.', false);
+      }
+      document.body.removeChild(textArea);
+    }
+
+    document.getElementById('copyForSheetsBtn').addEventListener('click', copyForSheets);
+
+    // Download CSV File
+    document.getElementById('downloadCsvBtn').addEventListener('click', () => {
+      if (candidates.length === 0) {
+        showToast('تنبيه', 'لا توجد بيانات للتحميل.', false);
+        return;
+      }
+      const header = ["\uFEFFID,الاسم,الصفة,الجهة,رقم التواصل,النبذة المختصرة,تاريخ الإضافة"];
+      const rows = candidates.map(c => [
+        c.id,
+        '"' + c.name.replace(/"/g, '""') + '"',
+        '"' + c.role + '"',
+        '"' + c.organization.replace(/"/g, '""') + '"',
+        '"' + c.phone + '"',
+        '"' + c.bio.replace(/"/g, '""') + '"',
+        c.createdAt
+      ].join(","));
+      const csvData = [header, ...rows].join("\n");
+      const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', 'مرشحو_إيدياثون_جسور_2026.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('بدأ التحميل', 'تم تنزيل ملف CSV لمرشحي إيدياثون جسور.');
+    });
+
+  </script>
+</body>
+</html>
