@@ -29,12 +29,9 @@ export default function Layout({ children, onLogout }) {
       <aside className={`fixed inset-y-0 right-0 z-40 w-64 transform border-l border-slate-200 bg-white p-4 transition
         lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 ${open ? 'translate-x-0' : 'translate-x-full'}`}>
         <div className="mb-8 flex items-center justify-between px-2 pt-2">
-          <Link to="/" className="flex items-center gap-2.5">
-            <img src="/logo.png" alt="" className="h-9 object-contain" />
-            <div className="leading-tight">
-              <div className="text-sm font-extrabold text-slate-900">منصة الاستبيانات</div>
-              <div className="text-[11px] text-slate-400">جمعية مسارات الشبابية</div>
-            </div>
+          <Link to="/" className="flex flex-col items-start gap-1.5">
+            <img src="/masarat-logo.png" alt="جمعية مسارات الشبابية" className="h-14 object-contain" />
+            <div className="text-xs font-bold text-slate-500">منصة الاستبيانات</div>
           </Link>
           <button className="lg:hidden" onClick={() => setOpen(false)}><X size={20} /></button>
         </div>
@@ -50,7 +47,8 @@ export default function Layout({ children, onLogout }) {
       <div className="min-w-0 flex-1">
         <header className="flex h-14 items-center border-b border-slate-200 bg-white px-4 lg:hidden">
           <button onClick={() => setOpen(true)} className="rounded-lg p-1.5 hover:bg-slate-100"><Menu size={22} /></button>
-          <span className="mr-3 text-sm font-bold">منصة الاستبيانات</span>
+          <img src="/masarat-logo.png" alt="" className="mr-3 h-9 object-contain" />
+          <span className="mr-2 text-sm font-bold">منصة الاستبيانات</span>
         </header>
         <main className="mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
