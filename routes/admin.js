@@ -4,15 +4,9 @@ const db = require('../lib/db');
 const auth = require('../lib/auth');
 const { uploadImage } = require('../lib/storage');
 
-const router = express.Router();
-const clean = (v, max) => String(v ?? '').trim().slice(0, max);
+const { clean, h, uuidParam, cleanUrl, cleanTheme } = require('../lib/http');
 
-// يلتقط أخطاء الدوال async ويرجع رسالة واضحة
-const h = (fn) => (req, res) =>
-  fn(req, res).catch((e) => {
-    console.error(e);
-    res.status(e.status || 500).json({ error: e.status ? e.message : 'حدث خطأ في الخادم، حاول مرة أخرى.' });
-  });
+const router = express.Router();
 
 // ---------- الدخول ----------
 router.post('/login', h(async (req, res) => {
@@ -27,9 +21,10 @@ router.post('/login', h(async (req, res) => {
 router.use(auth.requireAdmin);
 
 // أي معرّف غير صالح = غير موجود (بدل خطأ من قاعدة البيانات)
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-router.param('id', (req, res, next, id) =>
-  UUID.test(id) ? next() : res.status(404).json({ error: 'غير موجود.' }));
+router.param('id', uuidParam);
+
+// الاستبيانات
+router.use(require('./admin-surveys'));
 
 router.post('/password', h(async (req, res) => {
   const current = clean(req.body.current, 200);
@@ -50,28 +45,6 @@ router.post('/uploads', express.json({ limit: '5mb' }), h(async (req, res) => {
 }));
 
 // ---------- البرامج ----------
-const THEME_KEYS = ['primary', 'secondary', 'background', 'text', 'font', 'header'];
-const COLOR = /^#[0-9a-f]{6}$/i;
-const FONTS = ['Cairo', 'Tajawal', 'IBM Plex Sans Arabic', 'Almarai', 'Noto Kufi Arabic'];
-const HEADERS = ['pattern', 'solid', 'gradient', 'cover'];
-
-function cleanTheme(t = {}) {
-  const out = {};
-  for (const k of THEME_KEYS) {
-    const v = t[k];
-    if (v == null || v === '') continue;
-    if (['primary', 'secondary', 'background', 'text'].includes(k) && COLOR.test(v)) out[k] = v;
-    if (k === 'font' && FONTS.includes(v)) out[k] = v;
-    if (k === 'header' && HEADERS.includes(v)) out[k] = v;
-  }
-  return out;
-}
-
-const cleanUrl = (v) => {
-  const s = clean(v, 1000);
-  return /^(https:\/\/|\/uploads\/)/.test(s) ? s : null;
-};
-
 function programInput(body) {
   const name = clean(body.name, 120);
   if (!name) throw Object.assign(new Error('اسم البرنامج مطلوب.'), { status: 400 });

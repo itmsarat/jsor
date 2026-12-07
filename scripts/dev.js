@@ -17,6 +17,11 @@ const { migrate } = require('./migrate');
   await migrate();
 
   const root = path.join(__dirname, '..');
+
+  // نسخة الخادم من منطق الاستبيانات المشترك، وتتحدث مع كل تعديل
+  const { buildShared } = require('./build-shared');
+  buildShared();
+  require('fs').watch(path.join(root, 'shared', 'survey.js'), () => { try { buildShared(); } catch (e) { console.error(e.message); } });
   const procs = [
     spawn(process.execPath, ['--watch', 'server.js'], { cwd: root, stdio: 'inherit', env: process.env }),
     spawn(process.execPath, [require.resolve('vite/bin/vite.js')], { cwd: root, stdio: 'inherit', env: process.env }),

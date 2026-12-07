@@ -4,7 +4,7 @@
   "buildCommand": "npm run vercel-build",
   "outputDirectory": "public",
   "functions": {
-    "api/index.js": { "includeFiles": "views/**" }
+    "api/index.js": { "includeFiles": "{views/**,shared/**,public/index.html}" }
   },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },

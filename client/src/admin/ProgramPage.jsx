@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { ArrowRight, Pencil, Archive, ArchiveRestore, FileText } from 'lucide-react';
+import { ArrowRight, Pencil, Archive, ArchiveRestore, FileText, Plus, LinkHorizontal } from 'lucide-react';
 import { api } from '../api.js';
-import { useLoad, PageLoading, ErrorBox, EmptyState, useToast } from '../ui.jsx';
+import { useLoad, PageLoading, ErrorBox, EmptyState, Spinner, useToast } from '../ui.jsx';
 import ProgramBanner from './ProgramBadge.jsx';
+import { STATUS } from './builder/status.js';
 
 export default function ProgramPage() {
   const { id } = useParams();
@@ -54,8 +56,80 @@ export default function ProgramPage() {
         </div>
       </div>
 
-      <EmptyState icon={FileText} title="استبيانات البرنامج"
-        text="منشئ الاستبيانات هو الدفعة الجاية من التطوير. بعدها تقدر تضيف استبيانات لهذا البرنامج بهويته." />
+      <SurveyList programId={id} />
+    </div>
+  );
+}
+
+const fmtDate = (d) => new Date(d).toLocaleDateString('ar-SA', { dateStyle: 'medium' });
+
+function SurveyList({ programId }) {
+  const nav = useNavigate();
+  const toast = useToast();
+  const [creating, setCreating] = useState(false);
+  const surveys = useLoad(() => api.get(`/api/admin/programs/${programId}/surveys`), [programId]);
+
+  async function create() {
+    setCreating(true);
+    try {
+      const s = await api.post(`/api/admin/programs/${programId}/surveys`, {});
+      nav(`/surveys/${s.id}`);
+    } catch (e) {
+      toast(e.message, 'error');
+      setCreating(false);
+    }
+  }
+
+  const copyLink = (e, slug) => {
+    e.preventDefault();
+    navigator.clipboard.writeText(`${window.location.origin}/f/${slug}`).then(() => toast('تم نسخ الرابط'));
+  };
+
+  const newBtn = (
+    <button className="btn-primary" onClick={create} disabled={creating}>{creating ? <Spinner /> : <Plus size={18} />} استبيان جديد</button>
+  );
+
+  return (
+    <div>
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="font-bold text-slate-900">الاستبيانات</h2>
+        {surveys.data?.length > 0 && newBtn}
+      </div>
+      {surveys.loading ? <PageLoading /> : surveys.error ? <ErrorBox error={surveys.error} onRetry={surveys.reload} /> :
+        surveys.data.length === 0 ? (
+          <EmptyState icon={FileText} title="ما فيه استبيانات للحين"
+            text="أنشئ أول استبيان لهذا البرنامج، ويطلع تلقائياً بشعاره وألوانه." action={newBtn} />
+        ) : (
+          <div className="card divide-y divide-slate-100">
+            {surveys.data.map((s) => {
+              const st = STATUS[s.status] || STATUS.draft;
+              return (
+                <Link key={s.id} to={`/surveys/${s.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 transition hover:bg-slate-50 sm:px-5">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-500"><FileText size={19} /></div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="truncate font-bold text-slate-900">{s.title}</span>
+                      <span className={`chip ${st.cls}`}>{st.label}</span>
+                    </div>
+                    <div className="mt-0.5 text-xs text-slate-400">
+                      آخر تعديل {fmtDate(s.updated_at)}
+                      {s.last_response_at && ` • آخر إجابة ${fmtDate(s.last_response_at)}`}
+                    </div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-lg font-extrabold text-slate-900">{s.response_count}</div>
+                    <div className="text-[11px] text-slate-400">إجابة</div>
+                  </div>
+                  {s.published_version > 0 && (
+                    <button className="btn-ghost !px-2.5 !py-1.5 text-xs" onClick={(e) => copyLink(e, s.slug)} title="نسخ الرابط">
+                      <LinkHorizontal size={15} /> نسخ الرابط
+                    </button>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        )}
     </div>
   );
 }

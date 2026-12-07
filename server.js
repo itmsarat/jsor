@@ -10,10 +10,16 @@ const app = express();
 const PUBLIC_DIR = path.join(__dirname, 'public'); // مخرجات بناء الواجهة (Vite)
 
 app.disable('x-powered-by');
-app.use(express.json({ limit: '100kb' }));
+app.set('trust proxy', true); // Vercel أمام الخادم: نعرف https والدومين الصحيح
 
 // ---------- واجهة لوحة المنظمين ----------
-app.use('/api/admin', require('./routes/admin'));
+app.use('/api/admin', express.json({ limit: '6mb' }), require('./routes/admin'));
+
+app.use(express.json({ limit: '200kb' }));
+
+// ---------- الاستبيانات العامة ----------
+const publicForms = require('./routes/public');
+app.use('/api', publicForms.router);
 
 // ---------- نموذج جسور القديم (مؤقتاً لين ينتقل للنظام الجديد) ----------
 const ROLES = ['خبير', 'موهوب', 'ممارس'];
@@ -51,6 +57,34 @@ app.post('/api/candidates', async (req, res) => {
 
 app.get('/f/jsoor', (req, res) => {
   res.sendFile(path.join(__dirname, 'views', 'jsoor-legacy.html'));
+});
+
+// صفحة الاستبيان العام: نفس تطبيق الواجهة، مع عنوان الاستبيان وشعار برنامجه
+// في وسوم المشاركة (عشان يظهر بشكل مرتب لما يُرسل الرابط في واتساب وغيره)
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+app.get('/f/:slug', async (req, res) => {
+  const file = path.join(PUBLIC_DIR, 'index.html');
+  if (!fs.existsSync(file)) return res.status(503).type('text').send('الواجهة غير مبنية بعد. شغّل: npm run build');
+  let html = fs.readFileSync(file, 'utf8').replace('<meta name="robots" content="noindex, nofollow">', '');
+  try {
+    const s = await publicForms.loadPublished(req.params.slug);
+    if (s) {
+      const origin = `${req.protocol}://${req.get('host')}`;
+      const img = s.logo_url ? (s.logo_url.startsWith('/') ? origin + s.logo_url : s.logo_url) : `${origin}/masarat-logo.png`;
+      const title = `${s.title} • ${s.program_name}`;
+      html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>
+  <meta property="og:title" content="${esc(s.title)}">
+  <meta property="og:site_name" content="${esc(s.program_name)}">
+  <meta property="og:image" content="${esc(img)}">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">`);
+    }
+  } catch (e) {
+    console.error(e);
+  }
+  res.set('Cache-Control', 'no-cache');
+  res.type('html').send(html);
 });
 
 // الرابط السري القديم للوحة المنظمين → الصفحة الرئيسية

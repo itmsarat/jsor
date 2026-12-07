@@ -22,4 +22,26 @@
   .btn-secondary { @apply btn border border-slate-200 bg-white text-slate-700 hover:bg-slate-50; }
   .btn-ghost { @apply btn text-slate-600 hover:bg-slate-100; }
   .btn-danger { @apply btn bg-red-50 text-red-700 hover:bg-red-100; }
+  .chip { @apply inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-bold; }
+
+  /* النص المنسّق (أوصاف الأسئلة والأقسام ورسائل الشكر) */
+  .rich { @apply leading-relaxed; }
+  .rich p { @apply my-1; }
+  .rich ul { @apply my-1 list-disc pr-5; }
+  .rich ol { @apply my-1 list-decimal pr-5; }
+  .rich a { @apply font-semibold underline underline-offset-2; color: var(--p, #157396); }
+  .rich h2 { @apply my-1 text-lg font-extrabold; }
+  .rich h3 { @apply my-1 font-extrabold; }
+  .rich blockquote { @apply my-2 border-r-4 border-slate-200 pr-3 text-slate-500; }
+  .rich-invert a { color: inherit; }
+}
+
+/* محرر النص المنسّق (خارج layer عشان Tailwind ما يحذفها: الأصناف تضيفها المكتبة وقت التشغيل) */
+.tiptap { min-height: 2.5rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; outline: none; }
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: right;
+  height: 0;
+  pointer-events: none;
+  color: #94a3b8;
 }

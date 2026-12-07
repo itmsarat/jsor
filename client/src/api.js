@@ -8,9 +8,10 @@ export const session = {
 };
 
 export class ApiError extends Error {
-  constructor(message, status) {
+  constructor(message, status, data = {}) {
     super(message);
     this.status = status;
+    this.data = data;
   }
 }
 
@@ -30,7 +31,7 @@ async function request(method, url, body) {
     session.clear();
     window.dispatchEvent(new Event('masarat:logout'));
   }
-  if (!res.ok) throw new ApiError(data.error || 'حدث خطأ غير متوقع.', res.status);
+  if (!res.ok) throw new ApiError(data.error || 'حدث خطأ غير متوقع.', res.status, data);
   return data;
 }
 

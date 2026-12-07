@@ -9,7 +9,8 @@ export const HEADERS = [
 ];
 
 export const PRESETS = [
-  { name: 'أخضر مسارات', primary: '#1A613F', secondary: '#48E091', background: '#F6F9F7' },
+  { name: 'مسارات', primary: '#1A8CB3', secondary: '#F7B217', background: '#F4F9FC' },
+  { name: 'أخضر', primary: '#1A613F', secondary: '#48E091', background: '#F6F9F7' },
   { name: 'أزرق', primary: '#1E3A8A', secondary: '#60A5FA', background: '#F5F8FF' },
   { name: 'بنفسجي', primary: '#5B21B6', secondary: '#C4B5FD', background: '#F8F6FF' },
   { name: 'عنّابي', primary: '#881337', secondary: '#FDA4AF', background: '#FFF7F8' },
@@ -18,9 +19,9 @@ export const PRESETS = [
 ];
 
 export const DEFAULT_THEME = {
-  primary: '#1A613F',
-  secondary: '#48E091',
-  background: '#F6F9F7',
+  primary: '#1A8CB3',
+  secondary: '#F7B217',
+  background: '#F4F9FC',
   text: '#1F2937',
   font: 'Cairo',
   header: 'pattern',
@@ -28,6 +29,22 @@ export const DEFAULT_THEME = {
 
 // يدمج: الافتراضي ← هوية البرنامج ← تخصيص الاستبيان
 export const resolveTheme = (...layers) => Object.assign({}, DEFAULT_THEME, ...layers.filter(Boolean));
+
+// لون بشفافية (للخلفيات الخفيفة وحلقات التركيز)
+export function alpha(hex, a) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+  if (!m) return `rgba(0,0,0,${a})`;
+  const n = parseInt(m[1], 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+// متغيرات CSS اللي تستخدمها حقول الاستبيان
+export const cssVars = (t) => ({
+  '--p': t.primary,
+  '--p-soft': alpha(t.primary, 0.06),
+  '--p-soft2': alpha(t.primary, 0.12),
+  '--p-ring': alpha(t.primary, 0.15),
+});
 
 export function headerStyle(theme, coverUrl) {
   const { primary, secondary, header } = theme;
