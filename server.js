@@ -38,7 +38,7 @@ app.post('/api/candidates', async (req, res) => {
       createdAt: new Date().toISOString().split('T')[0],
     });
     // إرسال رسالة التأكيد (لو فشل الإيميل، الترشيح يبقى محفوظ)
-    await mailer.sendConfirmation(item);
+    await mailer.sendConfirmation({ ...item, email });
     res.status(201).json({ ok: true, id: item.id });
   } catch (e) {
     console.error(e);
@@ -95,6 +95,24 @@ app.get('/api/admin/candidates', requireAdmin, async (req, res) => {
   } catch (e) {
     console.error(e);
     res.status(500).json({ error: 'تعذر جلب البيانات.' });
+  }
+});
+
+// تغيير كلمة المرور من داخل اللوحة (تُحفظ مشفّرة في قاعدة البيانات)
+app.post('/api/admin/password', requireAdmin, async (req, res) => {
+  const current = clean(req.body.current, 200);
+  const next = clean(req.body.next, 200);
+  if (next.length < 8) return res.status(400).json({ error: 'كلمة المرور الجديدة لازم تكون 8 أحرف على الأقل.' });
+  try {
+    if (!(await store.verifyAdminPassword(current))) {
+      await sleep(1000);
+      return res.status(401).json({ error: 'كلمة المرور الحالية غير صحيحة.' });
+    }
+    await store.setAdminPassword(next);
+    res.json({ ok: true });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'تعذر تغيير كلمة المرور.' });
   }
 });
 

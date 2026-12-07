@@ -6,7 +6,9 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "sync": "node scripts/auto-sync.js"
+    "sync": "node scripts/auto-sync.js",
+    "vercel-build": "node scripts/migrate.js",
+    "migrate": "node scripts/migrate.js"
   },
   "engines": {
     "node": ">=18"
@@ -17,6 +19,7 @@
     "@supabase/supabase-js": "^2.120.0",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "nodemailer": "^10.6.4"
+    "nodemailer": "^10.6.4",
+    "pg": "^8.23.1"
   }
 }
