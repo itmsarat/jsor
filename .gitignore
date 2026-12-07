@@ -7,4 +7,4 @@ data/
 .env*
 
 .devdb/
-public/
+/public/
