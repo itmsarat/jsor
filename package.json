@@ -5,10 +5,11 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js",
-    "sync": "node scripts/auto-sync.js",
-    "vercel-build": "node scripts/migrate.js",
-    "migrate": "node scripts/migrate.js"
+    "dev": "node scripts/dev.js",
+    "vercel-build": "node scripts/migrate.js && vite build",
+    "migrate": "node scripts/migrate.js",
+    "build": "vite build",
+    "sync": "node scripts/auto-sync.js"
   },
   "engines": {
     "node": ">=18"
@@ -19,7 +20,19 @@
     "@supabase/supabase-js": "^2.120.0",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "lucide-react": "^1.88.0",
     "nodemailer": "^10.6.4",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "autoprefixer": "^10.7.1",
+    "embedded-postgres": "^17.12.0-beta.19",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^3.4.19",
+    "vite": "^8.4.1"
   }
 }

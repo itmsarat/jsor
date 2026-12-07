@@ -5,3 +5,6 @@ data/
 
 .vercel
 .env*
+
+.devdb/
+public/
