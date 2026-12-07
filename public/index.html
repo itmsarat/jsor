@@ -92,10 +92,6 @@
           <i class="fa-solid fa-shield-halved text-brand-deep"></i>
           <span>سرية تامة للبيانات</span>
         </div>
-        <button id="adminToggleBtn" class="px-3 py-1.5 text-xs font-semibold text-gray-500 hover:text-brand-deep bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors flex items-center gap-1.5" title="خاص بالمنظمين">
-          <i class="fa-solid fa-lock text-xs"></i>
-          <span class="hidden sm:inline">لوحة المنظمين</span>
-        </button>
       </div>
 
     </div>
@@ -284,6 +280,16 @@
           <p id="phoneError" class="text-xs text-red-500 mt-1 hidden">يرجى إدخال رقم تواصل صحيح (مثال: 0512345678 أو 512345678).</p>
         </div>
 
+        <!-- 6. Email (Required) -->
+        <div>
+          <label for="email" class="block text-sm font-bold text-gray-800 mb-2 flex items-center justify-between">
+            <span>البريد الإلكتروني <span class="text-red-500">*</span></span>
+            <span class="text-xs font-normal text-gray-400">ستصلك رسالة تأكيد عليه</span>
+          </label>
+          <input type="email" id="email" required placeholder="name@example.com" dir="ltr" maxlength="200"
+            class="w-full px-4 py-3 bg-gray-50/70 border border-gray-200 rounded-xl outline-none focus:border-brand-deep focus:ring-2 focus:ring-brand-deep/20 transition-all text-sm text-gray-900 font-medium text-right">
+        </div>
+
         <!-- Form Actions -->
         <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-gray-100">
           <button type="button" id="resetFormBtn" class="w-full sm:w-auto px-5 py-2.5 text-sm font-semibold text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors">
@@ -349,66 +355,6 @@
 
     </div>
 
-    <!-- View 3: Organizer Protected Panel (Admin Login / Table - Hidden by Default) -->
-    <div id="adminModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200">
-      <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl transform scale-95 transition-transform duration-200 border border-gray-100 p-6 sm:p-8">
-        
-        <!-- Header -->
-        <div class="flex items-center justify-between pb-4 border-b border-gray-100">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-brand-deep text-white flex items-center justify-center font-bold">
-              <i class="fa-solid fa-user-shield"></i>
-            </div>
-            <div>
-              <h3 class="text-base font-bold text-gray-900">لوحة تحكم المنظمين</h3>
-              <p class="text-xs text-gray-400">تصدير وإدارة الترشيحات لجداول Google Drive</p>
-            </div>
-          </div>
-          <button id="closeAdminModalBtn" class="text-gray-400 hover:text-gray-600">
-            <i class="fa-solid fa-xmark text-lg"></i>
-          </button>
-        </div>
-
-        <!-- Password Step (if not logged in) -->
-        <div id="adminLoginStep" class="py-8 text-center space-y-4">
-          <p class="text-xs text-gray-500">أدخل رمز الدخول المخصص لفريق التنظيم لاستعراض وتصدير البيانات:</p>
-          <div class="max-w-xs mx-auto">
-            <input type="password" id="adminPinInput" placeholder="رمز المرور"
-              class="w-full text-center tracking-widest text-lg py-2.5 px-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-brand-deep">
-            <p id="adminPinError" class="text-xs text-red-500 mt-2 hidden">رمز المرور غير صحيح.</p>
-          </div>
-          <button id="adminLoginBtn" class="px-6 py-2.5 bg-brand-deep text-white font-bold text-xs rounded-xl hover:bg-brand-dark transition-colors">
-            تأكيد الدخول
-          </button>
-        </div>
-
-        <!-- Admin Content (shown after login) -->
-        <div id="adminContentStep" class="hidden pt-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3 bg-gray-50 p-4 rounded-xl">
-            <div>
-              <span class="text-xs text-gray-500 block">إجمالي الترشيحات المحفوظة:</span>
-              <span class="text-xl font-black text-brand-deep" id="adminTotalCount">0</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <button id="copyForSheetsBtn" class="px-4 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold hover:bg-emerald-100 transition-colors flex items-center gap-1.5">
-                <i class="fa-solid fa-copy"></i>
-                <span>نسخ لـ Drive Sheets</span>
-              </button>
-              <button id="downloadCsvBtn" class="px-4 py-2 bg-brand-deep text-white rounded-xl text-xs font-bold hover:bg-brand-dark transition-colors flex items-center gap-1.5">
-                <i class="fa-solid fa-file-csv"></i>
-                <span>تحميل ملف CSV</span>
-              </button>
-            </div>
-          </div>
-          
-          <p class="text-xs text-gray-400 text-center">
-            الواجهة العامة تعمل الآن بوضع الخصوصية التامة ولا تظهر أياً من هذه الأسماء للمستخدمين.
-          </p>
-        </div>
-
-      </div>
-    </div>
-
   </main>
 
   <!-- Footer -->
@@ -426,17 +372,7 @@
 
   <!-- Application Logic -->
   <script>
-    // البيانات تُحفظ على السيرفر (Node.js) وليس في المتصفح
-    let candidates = [];
-    let adminToken = null;
-
-    async function loadCandidates() {
-      if (!adminToken) return;
-      const res = await fetch('/api/admin/candidates', { headers: { Authorization: 'Bearer ' + adminToken } });
-      if (res.status === 401) { adminToken = null; throw new Error('unauthorized'); }
-      candidates = await res.json();
-      document.getElementById('adminTotalCount').textContent = candidates.length;
-    }
+    // الترشيحات تُرسل للسيرفر (Node.js) وتُحفظ في قاعدة البيانات
     // Role selection behavior
     const roleCards = document.querySelectorAll('.role-card');
     roleCards.forEach(card => {
@@ -509,6 +445,7 @@
       const organization = document.getElementById('organization').value.trim() || 'مستقل';
       const bio = bioInput.value.trim() || 'لم يتم إضافة نبذة مسبقة.';
       const phone = phoneInput.value.trim();
+      const email = document.getElementById('email').value.trim();
 
       if (!isValidSaudiPhone(phone)) {
         phoneError.classList.remove('hidden');
@@ -524,7 +461,7 @@
         const res = await fetch('/api/candidates', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, role, organization, bio, phone })
+          body: JSON.stringify({ name, role, organization, bio, phone, email })
         });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
@@ -570,133 +507,6 @@
       phoneError.classList.add('hidden');
       roleCards[0].click();
       showToast('تم تفريغ الحقول', 'يمكنك الآن إدخال بيانات مرشح جديد.');
-    });
-
-    // Admin Modal Logic
-    const adminModal = document.getElementById('adminModal');
-    const adminToggleBtn = document.getElementById('adminToggleBtn');
-    const closeAdminModalBtn = document.getElementById('closeAdminModalBtn');
-    const adminPinInput = document.getElementById('adminPinInput');
-    const adminPinError = document.getElementById('adminPinError');
-    const adminLoginBtn = document.getElementById('adminLoginBtn');
-    const adminLoginStep = document.getElementById('adminLoginStep');
-    const adminContentStep = document.getElementById('adminContentStep');
-
-    adminToggleBtn.addEventListener('click', () => {
-      adminModal.classList.remove('hidden');
-      setTimeout(() => {
-        adminModal.classList.remove('opacity-0');
-        adminModal.querySelector('.transform').classList.remove('scale-95');
-      }, 10);
-      if (adminToken) loadCandidates().catch(() => {});
-    });
-
-    function closeAdminModal() {
-      adminModal.classList.add('opacity-0');
-      adminModal.querySelector('.transform').classList.add('scale-95');
-      setTimeout(() => {
-        adminModal.classList.add('hidden');
-      }, 200);
-    }
-
-    closeAdminModalBtn.addEventListener('click', closeAdminModal);
-    adminModal.addEventListener('click', (e) => {
-      if (e.target === adminModal) closeAdminModal();
-    });
-
-    adminLoginBtn.addEventListener('click', async () => {
-      const pin = adminPinInput.value.trim();
-      try {
-        const res = await fetch('/api/admin/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ password: pin })
-        });
-        if (!res.ok) { adminPinError.classList.remove('hidden'); return; }
-        adminToken = (await res.json()).token;
-        await loadCandidates();
-        adminPinError.classList.add('hidden');
-        adminLoginStep.classList.add('hidden');
-        adminContentStep.classList.remove('hidden');
-      } catch (err) {
-        showToast('خطأ', 'تعذر الاتصال بالسيرفر.', false);
-      }
-    });
-
-    // Copy formatted tab-delimited text for Google Sheets (Drive)
-    function copyForSheets() {
-      if (candidates.length === 0) {
-        showToast('تنبيه', 'لا توجد بيانات لنسخها.', false);
-        return;
-      }
-      const header = ["الرقم التعريفي", "اسم المرشح", "الصفة", "الجهة", "رقم التواصل", "النبذة المختصرة", "تاريخ التسجيل"].join("\t");
-      const rows = candidates.map(c => [
-        c.id,
-        c.name,
-        c.role,
-        c.organization,
-        c.phone,
-        '"' + c.bio.replace(/"/g, '""') + '"',
-        c.createdAt
-      ].join("\t"));
-      const tsvContent = [header, ...rows].join("\n");
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(tsvContent).then(() => {
-          showToast('تم النسخ بنجاح!', 'تم نسخ البيانات بصيغة متوافقة مع جداول بيانات Google Drive.');
-        }).catch(() => {
-          execCommandCopy(tsvContent);
-        });
-      } else {
-        execCommandCopy(tsvContent);
-      }
-    }
-
-    function execCommandCopy(text) {
-      const textArea = document.createElement("textarea");
-      textArea.value = text;
-      textArea.style.position = "fixed";
-      textArea.style.left = "-999999px";
-      document.body.appendChild(textArea);
-      textArea.focus();
-      textArea.select();
-      try {
-        document.execCommand('copy');
-        showToast('تم النسخ بنجاح!', 'تم نسخ البيانات بصيغة متوافقة مع جداول بيانات Google Drive.');
-      } catch (err) {
-        showToast('فشل النسخ', 'تعذر النسخ التلقائي للحافظة.', false);
-      }
-      document.body.removeChild(textArea);
-    }
-
-    document.getElementById('copyForSheetsBtn').addEventListener('click', copyForSheets);
-
-    // Download CSV File
-    document.getElementById('downloadCsvBtn').addEventListener('click', () => {
-      if (candidates.length === 0) {
-        showToast('تنبيه', 'لا توجد بيانات للتحميل.', false);
-        return;
-      }
-      const header = ["\uFEFFID,الاسم,الصفة,الجهة,رقم التواصل,النبذة المختصرة,تاريخ الإضافة"];
-      const rows = candidates.map(c => [
-        c.id,
-        '"' + c.name.replace(/"/g, '""') + '"',
-        '"' + c.role + '"',
-        '"' + c.organization.replace(/"/g, '""') + '"',
-        '"' + c.phone + '"',
-        '"' + c.bio.replace(/"/g, '""') + '"',
-        c.createdAt
-      ].join(","));
-      const csvData = [header, ...rows].join("\n");
-      const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.setAttribute('href', url);
-      link.setAttribute('download', 'مرشحو_إيدياثون_جسور_2026.csv');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast('بدأ التحميل', 'تم تنزيل ملف CSV لمرشحي إيدياثون جسور.');
     });
 
   </script>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>لوحة المنظمين • إيدياثون جسور</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { brand: { deep: '#1A613F', dark: '#0F3A25', mint: '#48E091', light: '#F4F8F5' } } } }
+    }
+  </script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; background: #F6F9F7; color: #1F2937; }
+    .card-shadow { box-shadow: 0 10px 25px -5px rgba(26, 97, 63, 0.08), 0 8px 10px -6px rgba(26, 97, 63, 0.04); }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-gray-100 card-shadow">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img src="/logo.png" alt="جسور" class="h-10 w-auto object-contain">
+        <div class="border-r border-gray-200 pr-3">
+          <span class="block text-sm font-bold text-brand-deep">لوحة المنظمين</span>
+          <span class="block text-xs text-gray-400">إيدياثون جسور 2026</span>
+        </div>
+      </div>
+      <button id="logoutBtn" class="hidden px-3 py-1.5 text-xs font-semibold text-gray-500 hover:text-red-600 bg-gray-50 hover:bg-red-50 rounded-lg transition-colors">
+        <i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+
+    <!-- Login -->
+    <section id="loginView" class="max-w-sm mx-auto bg-white rounded-2xl card-shadow border border-gray-100 p-8 text-center space-y-5">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-deep text-white flex items-center justify-center text-2xl">
+        <i class="fa-solid fa-user-shield"></i>
+      </div>
+      <div>
+        <h1 class="text-lg font-extrabold text-gray-900">دخول فريق التنظيم</h1>
+        <p class="text-xs text-gray-500 mt-1">أدخل كلمة المرور لاستعراض الترشيحات</p>
+      </div>
+      <form id="loginForm" class="space-y-3">
+        <input type="password" id="password" required autocomplete="current-password" placeholder="كلمة المرور"
+          class="w-full text-center text-lg py-2.5 px-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-brand-deep">
+        <p id="loginError" class="text-xs text-red-500 hidden"></p>
+        <button id="loginBtn" type="submit" class="w-full py-2.5 bg-brand-deep text-white font-bold rounded-xl hover:bg-brand-dark transition-colors disabled:opacity-60">
+          دخول
+        </button>
+      </form>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="dashView" class="hidden space-y-6">
+
+      <!-- Stats -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl card-shadow border border-gray-100 p-5">
+          <span class="text-xs text-gray-500">إجمالي الترشيحات</span>
+          <div id="statTotal" class="text-3xl font-black text-brand-deep mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl card-shadow border border-gray-100 p-5">
+          <span class="text-xs text-gray-500">خبير</span>
+          <div id="statExpert" class="text-3xl font-black text-gray-800 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl card-shadow border border-gray-100 p-5">
+          <span class="text-xs text-gray-500">موهوب</span>
+          <div id="statTalent" class="text-3xl font-black text-gray-800 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl card-shadow border border-gray-100 p-5">
+          <span class="text-xs text-gray-500">ممارس</span>
+          <div id="statPractitioner" class="text-3xl font-black text-gray-800 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="relative flex-grow max-w-md">
+          <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+          <input id="search" type="search" placeholder="ابحث بالاسم أو الجهة أو الجوال..."
+            class="w-full py-2.5 pr-9 pl-4 bg-white border border-gray-200 rounded-xl outline-none focus:border-brand-deep text-sm">
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="refreshBtn" class="px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-50">
+            <i class="fa-solid fa-rotate"></i> تحديث
+          </button>
+          <button id="copyBtn" class="px-4 py-2.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold hover:bg-emerald-100">
+            <i class="fa-solid fa-copy"></i> نسخ لـ Google Sheets
+          </button>
+          <button id="csvBtn" class="px-4 py-2.5 bg-brand-deep text-white rounded-xl text-xs font-bold hover:bg-brand-dark">
+            <i class="fa-solid fa-file-csv"></i> تحميل CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="bg-white rounded-2xl card-shadow border border-gray-100 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-brand-light text-brand-dark text-xs">
+            <tr>
+              <th class="text-right font-bold px-4 py-3">الرقم</th>
+              <th class="text-right font-bold px-4 py-3">الاسم</th>
+              <th class="text-right font-bold px-4 py-3">الصفة</th>
+              <th class="text-right font-bold px-4 py-3">الجهة</th>
+              <th class="text-right font-bold px-4 py-3">الجوال</th>
+              <th class="text-right font-bold px-4 py-3">البريد</th>
+              <th class="text-right font-bold px-4 py-3">النبذة</th>
+              <th class="text-right font-bold px-4 py-3">التاريخ</th>
+            </tr>
+          </thead>
+          <tbody id="rows" class="divide-y divide-gray-100"></tbody>
+        </table>
+        <p id="empty" class="hidden text-center text-gray-400 text-sm py-10">لا توجد ترشيحات.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 left-6 z-50 translate-y-24 opacity-0 transition-all duration-300 pointer-events-none bg-brand-dark text-white px-5 py-3 rounded-xl shadow-2xl text-sm font-bold"></div>
+
+  <script>
+    const TOKEN_KEY = 'jsor_admin_token';
+    const adminPath = location.pathname.replace(/^\/+|\/+$/g, '');
+    let token = sessionStorage.getItem(TOKEN_KEY);
+    let candidates = [];
+
+    const $ = (id) => document.getElementById(id);
+
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-24');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('opacity-0', 'translate-y-24'), 3000);
+    }
+
+    function showLogin(message) {
+      token = null;
+      sessionStorage.removeItem(TOKEN_KEY);
+      $('dashView').classList.add('hidden');
+      $('logoutBtn').classList.add('hidden');
+      $('loginView').classList.remove('hidden');
+      if (message) { $('loginError').textContent = message; $('loginError').classList.remove('hidden'); }
+    }
+
+    function showDash() {
+      $('loginView').classList.add('hidden');
+      $('dashView').classList.remove('hidden');
+      $('logoutBtn').classList.remove('hidden');
+    }
+
+    async function load() {
+      const res = await fetch('/api/admin/candidates', { headers: { Authorization: 'Bearer ' + token } });
+      if (res.status === 401) return showLogin('انتهت الجلسة، سجّل الدخول من جديد.');
+      if (!res.ok) return toast('تعذر جلب البيانات.');
+      candidates = await res.json();
+      render();
+      showDash();
+    }
+
+    function render() {
+      const count = (role) => candidates.filter((c) => c.role === role).length;
+      $('statTotal').textContent = candidates.length;
+      $('statExpert').textContent = count('خبير');
+      $('statTalent').textContent = count('موهوب');
+      $('statPractitioner').textContent = count('ممارس');
+
+      const q = $('search').value.trim().toLowerCase();
+      const list = q
+        ? candidates.filter((c) => [c.id, c.name, c.organization, c.phone, c.email, c.bio, c.role].join(' ').toLowerCase().includes(q))
+        : candidates;
+
+      const tbody = $('rows');
+      tbody.replaceChildren();
+      for (const c of list) {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-gray-50 align-top';
+        for (const [val, cls] of [
+          [c.id, 'font-mono text-xs text-gray-500 whitespace-nowrap'],
+          [c.name, 'font-bold text-gray-900'],
+          [c.role, 'whitespace-nowrap'],
+          [c.organization, 'text-gray-600'],
+          [c.phone, 'font-mono whitespace-nowrap'],
+          [c.email, 'text-xs text-gray-600'],
+          [c.bio, 'text-gray-500 text-xs max-w-xs'],
+          [c.createdAt, 'text-gray-400 text-xs whitespace-nowrap'],
+        ]) {
+          const td = document.createElement('td');
+          td.className = 'px-4 py-3 ' + cls;
+          td.textContent = val; // textContent يمنع حقن أي كود من المدخلات
+          if (cls.includes('font-mono') && val === c.phone) td.dir = 'ltr';
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      $('empty').classList.toggle('hidden', list.length > 0);
+    }
+
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('loginError').classList.add('hidden');
+      $('loginBtn').disabled = true;
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ path: adminPath, password: $('password').value }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return showLogin(data.error || 'تعذر الدخول.');
+        token = data.token;
+        sessionStorage.setItem(TOKEN_KEY, token);
+        $('password').value = '';
+        await load();
+      } catch {
+        showLogin('تعذر الاتصال بالسيرفر.');
+      } finally {
+        $('loginBtn').disabled = false;
+      }
+    });
+
+    $('logoutBtn').addEventListener('click', () => showLogin());
+    $('refreshBtn').addEventListener('click', () => load().then(() => toast('تم التحديث')));
+    $('search').addEventListener('input', render);
+
+    const HEAD = ['الرقم', 'الاسم', 'الصفة', 'الجهة', 'رقم التواصل', 'البريد الإلكتروني', 'النبذة', 'التاريخ'];
+    const rowOf = (c) => [c.id, c.name, c.role, c.organization, c.phone, c.email, c.bio, c.createdAt];
+
+    // يمنع تنفيذ معادلات Excel من المدخلات (= + - @)
+    const safeCell = (v) => {
+      const s = String(v ?? '');
+      return /^[=+\-@]/.test(s) ? "'" + s : s;
+    };
+
+    $('copyBtn').addEventListener('click', async () => {
+      if (!candidates.length) return toast('لا توجد بيانات.');
+      const tsv = [HEAD, ...candidates.map(rowOf)]
+        .map((r) => r.map((v) => safeCell(v).replace(/[\t\n\r]+/g, ' ')).join('\t'))
+        .join('\n');
+      try { await navigator.clipboard.writeText(tsv); toast('تم النسخ، الصقه في Google Sheets'); }
+      catch { toast('تعذر النسخ.'); }
+    });
+
+    $('csvBtn').addEventListener('click', () => {
+      if (!candidates.length) return toast('لا توجد بيانات.');
+      const esc = (v) => '"' + safeCell(v).replace(/"/g, '""') + '"';
+      const csv = '﻿' + [HEAD, ...candidates.map(rowOf)].map((r) => r.map(esc).join(',')).join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ترشيحات_إيدياثون_جسور.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    if (token) load().catch(() => showLogin());
+  </script>
+</body>
+</html>

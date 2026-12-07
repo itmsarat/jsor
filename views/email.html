@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <!-- العنوان هنا = عنوان الإيميل اللي يشوفه المستلم -->
+  <title>تم استلام ترشيحك لإيدياثون جسور</title>
+</head>
+<!--
+  ✏️ عدّل النص والتنسيق كما تحب.
+  المتغيرات المتاحة (تُستبدل تلقائياً ببيانات المرشح):
+    {{name}}          الاسم
+    {{role}}          الصفة (خبير / موهوب / ممارس)
+    {{organization}}  الجهة
+    {{phone}}         الجوال
+    {{email}}         البريد
+    {{id}}            رقم الترشيح (مثل JSR-101)
+    {{date}}          تاريخ الترشيح
+  ملاحظة: برامج الإيميل تدعم التنسيق داخل style="..." فقط، وليس ملفات CSS.
+-->
+<body style="margin:0;padding:0;background:#F6F9F7;font-family:Tahoma,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F9F7;padding:32px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #E6E7E8;">
+
+          <!-- الترويسة -->
+          <tr>
+            <td style="background:#1A613F;padding:28px 24px;text-align:center;">
+              <img src="https://jsor-delta.vercel.app/logo2.png" alt="جسور" height="44" style="display:inline-block;border:0;">
+              <div style="color:#48E091;font-size:13px;margin-top:10px;font-weight:bold;">إيدياثون جسور 2026</div>
+            </td>
+          </tr>
+
+          <!-- المحتوى -->
+          <tr>
+            <td dir="rtl" style="padding:32px 28px;text-align:right;color:#1F2937;font-size:15px;line-height:1.9;">
+              <h1 style="margin:0 0 16px;font-size:20px;color:#0F3A25;">أهلاً {{name}} 👋</h1>
+              <p style="margin:0 0 16px;">
+                شكراً لك، تم استلام ترشيحك لحضور <strong>إيدياثون جسور</strong> بنجاح.
+                سيتم مراجعة الترشيح من قبل اللجنة المنظمة والتواصل معك لتأكيد الحضور.
+              </p>
+
+              <!-- ملخص الترشيح -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F8F5;border-radius:12px;margin:20px 0;">
+                <tr><td style="padding:16px 20px;font-size:14px;line-height:2;">
+                  <strong style="color:#1A613F;">رقم الترشيح:</strong> {{id}}<br>
+                  <strong style="color:#1A613F;">الصفة:</strong> {{role}}<br>
+                  <strong style="color:#1A613F;">الجهة:</strong> {{organization}}<br>
+                  <strong style="color:#1A613F;">التاريخ:</strong> {{date}}
+                </td></tr>
+              </table>
+
+              <p style="margin:0;">
+                نبني جسور المعرفة، ونفتح أبواب الحوار.<br>
+                <strong>فريق إيدياثون جسور</strong>
+              </p>
+            </td>
+          </tr>
+
+          <!-- التذييل -->
+          <tr>
+            <td style="background:#0F3A25;color:#A7A9AC;font-size:12px;text-align:center;padding:16px;">
+              برنامج جسور الدعوي • مسارات شبابية بمكة المكرمة
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
