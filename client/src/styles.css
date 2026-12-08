@@ -45,3 +45,10 @@
   pointer-events: none;
   color: #94a3b8;
 }
+
+/* طباعة إجابة وحدة: يُطبع محتوى النافذة فقط */
+@media print {
+  body:has(#print-area) * { visibility: hidden; }
+  body:has(#print-area) #print-area, body:has(#print-area) #print-area * { visibility: visible; }
+  body:has(#print-area) #print-area { position: absolute; inset: 0; padding: 24px; }
+}

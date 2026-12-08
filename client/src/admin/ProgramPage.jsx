@@ -116,10 +116,11 @@ function SurveyList({ programId }) {
                       {s.last_response_at && ` • آخر إجابة ${fmtDate(s.last_response_at)}`}
                     </div>
                   </div>
-                  <div className="text-center">
+                  <button type="button" title="عرض الإجابات" onClick={(e) => { e.preventDefault(); nav(`/surveys/${s.id}?tab=responses`); }}
+                    className="rounded-xl px-3 py-1 text-center transition hover:bg-brand-50">
                     <div className="text-lg font-extrabold text-slate-900">{s.response_count}</div>
-                    <div className="text-[11px] text-slate-400">إجابة</div>
-                  </div>
+                    <div className="text-[11px] text-brand-600">إجابة ←</div>
+                  </button>
                   {s.published_version > 0 && (
                     <button className="btn-ghost !px-2.5 !py-1.5 text-xs" onClick={(e) => copyLink(e, s.slug)} title="نسخ الرابط">
                       <LinkHorizontal size={15} /> نسخ الرابط

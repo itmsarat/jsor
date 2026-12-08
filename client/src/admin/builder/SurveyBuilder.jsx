@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
-  ArrowRight, Eye, Send, Check, CloudOff, Loader2, ListChecks, Palette, Settings2, Share2, MoreVertical,
+  ArrowRight, Eye, Send, Check, CloudOff, Loader2, ListChecks, Palette, Settings2, Share2, MessageSquareText, MoreVertical,
   CirclePause, CirclePlay, Copy, Trash2, Smartphone, Monitor, X, PanelLeftClose, PanelLeftOpen, AlertTriangle,
 } from 'lucide-react';
 import { api } from '../../api.js';
@@ -13,12 +13,17 @@ import QuestionsTab from './QuestionsTab.jsx';
 import DesignTab from './DesignTab.jsx';
 import SettingsTab from './SettingsTab.jsx';
 import ShareTab from './ShareTab.jsx';
+import ResponsesTab from '../responses/ResponsesTab.jsx';
+
+// تبويبات بعرض كامل بدون المعاينة الجانبية
+const WIDE = ['share', 'responses'];
 
 const TABS = [
   { id: 'questions', label: 'الأسئلة', icon: ListChecks },
   { id: 'design', label: 'التصميم', icon: Palette },
   { id: 'settings', label: 'الإعدادات', icon: Settings2 },
   { id: 'share', label: 'المشاركة', icon: Share2 },
+  { id: 'responses', label: 'الإجابات', icon: MessageSquareText },
 ];
 
 import { STATUS } from './status.js';
@@ -225,12 +230,13 @@ export default function SurveyBuilder() {
             className={`flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition
               ${tab === t ? 'bg-white text-slate-900 shadow' : 'text-slate-500 hover:text-slate-700'}`}>
             <Icon size={16} /> {label}
+            {t === 'responses' && survey.response_count > 0 && <span className="chip bg-brand-600 text-white">{survey.response_count}</span>}
           </button>
         ))}
       </div>
 
       {/* المحتوى + المعاينة الجانبية */}
-      <div className={`grid gap-6 ${sidePreview && tab !== 'share' ? 'xl:grid-cols-[1fr_395px]' : ''}`}>
+      <div className={`grid gap-6 ${sidePreview && !WIDE.includes(tab) ? 'xl:grid-cols-[1fr_395px]' : ''}`}>
         <div className="min-w-0">
           {tab === 'questions' && (
             <QuestionsTab draft={draft} setDraft={setDraft} title={draft.title}
@@ -239,8 +245,9 @@ export default function SurveyBuilder() {
           {tab === 'design' && <DesignTab draft={draft} setDraft={setDraft} program={survey.program} />}
           {tab === 'settings' && <SettingsTab draft={draft} setDraft={setDraft} />}
           {tab === 'share' && <ShareTab survey={survey} onSurvey={setSurvey} primary={form.theme.primary} />}
+          {tab === 'responses' && <ResponsesTab survey={survey} title={draft.title} onCountChange={(n) => setSurvey((s) => ({ ...s, response_count: n }))} />}
         </div>
-        {tab !== 'share' && (
+        {!WIDE.includes(tab) && (
           <aside className="hidden xl:block">
             <div className="sticky top-6">
               <div className="mb-2 flex items-center justify-between text-sm font-bold text-slate-500">

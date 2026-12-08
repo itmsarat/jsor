@@ -212,4 +212,27 @@ router.delete('/surveys/:id', h(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// ---------- الإجابات ----------
+// كل الإجابات مع نسخ الأسئلة اللي أُجيب عليها (عشان الأعمدة تكون صحيحة حتى لو تعدّلت الأسئلة)
+router.get('/surveys/:id/responses', h(async (req, res) => {
+  const [{ rows: responses }, { rows: versions }] = await Promise.all([
+    db.query(
+      `select id, number, version, answers, respondent_email, meta, created_at
+         from public.responses where survey_id = $1 order by number desc limit 20000`,
+      [req.params.id]
+    ),
+    db.query('select version, schema from public.survey_versions where survey_id = $1 order by version', [req.params.id]),
+  ]);
+  res.set('Cache-Control', 'no-store');
+  res.json({ responses, versions });
+}));
+
+// حذف إجابات (وحدة أو أكثر)
+router.post('/surveys/:id/responses/delete', h(async (req, res) => {
+  const ids = (Array.isArray(req.body.ids) ? req.body.ids : []).map(Number).filter(Number.isInteger).slice(0, 20000);
+  if (!ids.length) throw httpError(400, 'ما فيه إجابات محددة.');
+  const { rowCount } = await db.query('delete from public.responses where survey_id = $1 and id = any($2::bigint[])', [req.params.id, ids]);
+  res.json({ deleted: rowCount });
+}));
+
 module.exports = router;
