@@ -63,7 +63,9 @@ export default function ShareTab({ survey, onSurvey, primary }) {
             <div className="min-w-0 flex-1 truncate rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 font-mono text-sm" dir="ltr">{url}</div>
             <button className="btn-primary" onClick={() => copy(url, toast)}><Copy size={16} /> نسخ</button>
             <a className="btn-secondary" href={url} target="_blank" rel="noreferrer"><ExternalLink size={16} /> فتح</a>
-            <button className="btn-ghost" onClick={() => setEditing(true)}><Pencil size={16} /> تخصيص</button>
+            {survey.published_version > 0
+              ? <span className="w-full text-xs text-slate-500">🔒 الرابط ثابت بعد النشر ولا يتغير.</span>
+              : <button className="btn-ghost" onClick={() => setEditing(true)}><Pencil size={16} /> تخصيص</button>}
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-2">

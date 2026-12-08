@@ -16,7 +16,7 @@ function Btn({ on, onClick, title, children }) {
   );
 }
 
-export default function RichText({ value, onChange, placeholder = 'اكتب هنا…', minimal = false, className = '' }) {
+export default function RichText({ value, onChange, placeholder = 'اكتب هنا…', minimal = false, className = '', onEditor }) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -37,6 +37,8 @@ export default function RichText({ value, onChange, placeholder = 'اكتب هن
   useEffect(() => {
     if (editor && !editor.isFocused && toHtml(editor) !== (value || '')) editor.commands.setContent(value || '', { emitUpdate: false });
   }, [value, editor]);
+
+  useEffect(() => { if (editor && onEditor) onEditor(editor); }, [editor, onEditor]);
 
   if (!editor) return null;
 

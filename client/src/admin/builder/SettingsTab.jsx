@@ -87,7 +87,6 @@ export default function SettingsTab({ draft, setDraft }) {
             onChange={(e) => set({ redirectUrl: e.target.value })} />
           {s.redirectUrl && !/^https:\/\//.test(s.redirectUrl) && <span className="mt-1 block text-xs text-red-600">لازم يبدأ الرابط بـ https://</span>}
         </label>
-        <p className="text-xs text-slate-500">رسالة التأكيد على الإيميل لكل استبيان جاية في الدفعة القادمة.</p>
       </Section>
     </div>
   );

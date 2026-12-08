@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const db = require('../lib/db');
 const { clean, h, httpError, uuidParam, cleanTheme } = require('../lib/http');
 const S = require('../shared/survey.cjs');
+const surveyMail = require('../lib/survey-mail');
 
 const router = express.Router();
 router.param('id', uuidParam);
@@ -106,6 +107,7 @@ async function getSurvey(id) {
     [id]
   );
   if (!rows[0]) throw httpError(404, 'الاستبيان غير موجود.');
+  rows[0].email = surveyMail.emailConfig(rows[0].email);
   return rows[0];
 }
 
@@ -150,8 +152,10 @@ router.put('/surveys/:id', h(async (req, res) => {
   const title = clean(req.body.title, 200);
   if (!title) throw httpError(400, 'عنوان الاستبيان مطلوب.');
   const { rowCount } = await db.query(
-    `update public.surveys set title = $2, schema = $3, theme = $4, settings = $5, updated_at = now() where id = $1`,
-    [req.params.id, title, cleanSchema(req.body.schema), cleanTheme(req.body.theme), cleanSettings(req.body.settings)]
+    `update public.surveys set title = $2, schema = $3, theme = $4, settings = $5,
+            email = coalesce($6, email), updated_at = now() where id = $1`,
+    [req.params.id, title, cleanSchema(req.body.schema), cleanTheme(req.body.theme), cleanSettings(req.body.settings),
+     req.body.email === undefined ? null : cleanEmail(req.body.email)]
   );
   if (!rowCount) throw httpError(404, 'الاستبيان غير موجود.');
   res.json(await getSurvey(req.params.id));
@@ -161,6 +165,9 @@ router.put('/surveys/:id/slug', h(async (req, res) => {
   const slug = clean(req.body.slug, 40).toLowerCase();
   if (!SLUG_RE.test(slug)) throw httpError(400, 'الرابط لازم يكون 3 إلى 40 حرف إنجليزي صغير أو رقم أو شرطة (-).');
   if (RESERVED.includes(slug)) throw httpError(409, 'هذا الرابط محجوز، اختر غيره.');
+  // الرابط يتجمّد بعد أول نشر: الناس عندهم الرابط، فتغييره يكسره عليهم
+  const { rows: cur } = await db.query('select published_version from public.surveys where id = $1', [req.params.id]);
+  if (cur[0]?.published_version > 0) throw httpError(409, 'رابط الاستبيان المنشور ثابت ولا يمكن تغييره.');
   const { rowCount: taken } = await db.query('select 1 from public.surveys where slug = $1 and id <> $2', [slug, req.params.id]);
   if (taken) throw httpError(409, 'هذا الرابط مستخدم لاستبيان ثاني.');
   const { rowCount } = await db.query('update public.surveys set slug = $2, updated_at = now() where id = $1', [req.params.id, slug]);
@@ -210,6 +217,60 @@ router.delete('/surveys/:id', h(async (req, res) => {
   const { rowCount } = await db.query('delete from public.surveys where id = $1', [req.params.id]);
   if (!rowCount) throw httpError(404, 'الاستبيان غير موجود.');
   res.json({ ok: true });
+}));
+
+// ---------- رسالة التأكيد على البريد ----------
+function cleanEmail(e) {
+  e = e && typeof e === 'object' ? e : {};
+  return {
+    enabled: e.enabled === true, // ما يتفعل إلا بقرار صريح
+    subject: clean(e.subject, 200),
+    body: surveyMail.sanitize(clean(e.body, 50000)),
+    fromName: clean(e.fromName, 80),
+    emailItem: clean(e.emailItem, 40) || null,
+  };
+}
+
+const originOf = (req) => `${req.protocol}://${req.get('host')}`;
+
+// تجهيز رسالة بإجابات وهمية (للمعاينة والتجربة) حسب إعدادات المسودة الحالية
+async function sampleMessage(req) {
+  const s = await surveyMail.loadContext(req.params.id);
+  if (!s) throw httpError(404, 'الاستبيان غير موجود.');
+  const schema = req.body.schema && Array.isArray(req.body.schema.sections) ? req.body.schema
+    : (await db.query('select schema from public.surveys where id = $1', [req.params.id])).rows[0].schema;
+  const cfg = surveyMail.emailConfig(req.body.email ? cleanEmail(req.body.email) : s.email);
+  const answers = {};
+  (schema.sections || []).flatMap((x) => x.items || []).forEach((i) => { if (S.isInput(i.type)) answers[i.id] = `(${String(i.title || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() || 'إجابة'})`; });
+  const msg = surveyMail.render({
+    title: clean(req.body.title, 200) || s.title, programName: s.program_name, logoUrl: s.logo_url,
+    theme: { ...(s.program_theme || {}), ...(req.body.theme || s.theme || {}) }, schema, answers, origin: originOf(req),
+  }, cfg);
+  return { ...msg, fromName: cfg.fromName || s.program_name };
+}
+
+router.post('/surveys/:id/email/preview', h(async (req, res) => {
+  res.json(await sampleMessage(req));
+}));
+
+// إرسال معاينة (بإجابات وهمية) لإيميلات يحددها المنظم فقط — ما تروح لأي مشارك
+router.post('/surveys/:id/email/test', h(async (req, res) => {
+  const list = [...new Set((Array.isArray(req.body.to) ? req.body.to : String(req.body.to || '').split(/[s,;،]+/))
+    .map((x) => clean(x, 200).toLowerCase()).filter(Boolean))];
+  if (!list.length) throw httpError(400, 'اكتب إيميل واحد على الأقل للمعاينة.');
+  if (list.length > 5) throw httpError(400, 'الحد ٥ إيميلات في المرة.');
+  const bad = list.filter((x) => !surveyMail.EMAIL_RE.test(x));
+  if (bad.length) throw httpError(400, 'إيميل غير صحيح: ' + bad.join('، '));
+  const { subject, html, fromName } = await sampleMessage(req);
+  const { sendMail, mailEnabled } = require('../lib/mailer');
+  if (!mailEnabled) throw httpError(503, 'إعدادات البريد غير مكتملة على الخادم.');
+  const sent = [], failed = [];
+  for (const to of list) {
+    try { await sendMail({ to, subject: '[معاينة] ' + subject, html, fromName }); sent.push(to); }
+    catch (e) { failed.push({ to, error: e.message }); }
+  }
+  if (!sent.length) throw httpError(502, 'تعذر الإرسال: ' + failed[0].error);
+  res.json({ sent, failed });
 }));
 
 // ---------- الإجابات ----------

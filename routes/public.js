@@ -3,6 +3,7 @@ const express = require('express');
 const db = require('../lib/db');
 const { clean, h, httpError } = require('../lib/http');
 const S = require('../shared/survey.cjs');
+const surveyMail = require('../lib/survey-mail');
 
 const router = express.Router();
 
@@ -10,7 +11,7 @@ const router = express.Router();
 async function loadPublished(slug) {
   slug = clean(slug, 40).toLowerCase();
   const { rows } = await db.query(
-    `select s.id, s.title, s.slug, s.status, s.theme, s.settings, s.published_version,
+    `select s.id, s.title, s.slug, s.status, s.theme, s.settings, s.email, s.published_version,
             v.schema,
             p.name as program_name, p.logo_url, p.cover_url, p.theme as program_theme,
             (select count(*) from public.responses r where r.survey_id = s.id)::int as response_count
@@ -88,7 +89,7 @@ router.post('/forms/:slug/responses', h(async (req, res) => {
     embed: Boolean(req.body.embed),
   };
 
-  const number = await db.tx(async (c) => {
+  const saved = await db.tx(async (c) => {
     // قفل الاستبيان عشان الترقيم والحد الأقصى يكونون دقيقين حتى مع إجابات متزامنة
     const { rows } = await c.query(
       `select response_seq, settings, (select count(*) from public.responses where survey_id = $1)::int as cnt
@@ -104,15 +105,21 @@ router.post('/forms/:slug/responses', h(async (req, res) => {
     }
     const n = rows[0].response_seq + 1;
     await c.query('update public.surveys set response_seq = $2 where id = $1', [s.id, n]);
-    await c.query(
+    const ins = await c.query(
       `insert into public.responses (survey_id, number, version, answers, respondent_email, meta)
-       values ($1, $2, $3, $4, $5, $6)`,
+       values ($1, $2, $3, $4, $5, $6) returning id`,
       [s.id, n, s.published_version, result.answers, email, meta]
     );
-    return n;
+    return { n, id: ins.rows[0].id };
   });
 
-  res.status(201).json({ ok: true, number });
+  // رسالة التأكيد على البريد (فشلها ما يلغي الإجابة، وتنسجّل حالتها عشان نعيد المحاولة)
+  await surveyMail.sendForResponse({
+    survey: s, schema: s.schema, response: { id: saved.id, answers: result.answers },
+    origin: `${req.protocol}://${req.get('host')}`,
+  }).catch((e) => console.error('survey mail:', e.message));
+
+  res.status(201).json({ ok: true, number: saved.n });
 }));
 
 module.exports = { router, loadPublished };

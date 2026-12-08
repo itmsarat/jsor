@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight, Eye, Send, Check, CloudOff, Loader2, ListChecks, Palette, Settings2, Share2, MessageSquareText, MoreVertical,
-  CirclePause, CirclePlay, Copy, Trash2, Smartphone, Monitor, X, PanelLeftClose, PanelLeftOpen, AlertTriangle,
+  CirclePause, CirclePlay, Copy, Trash2, Smartphone, Monitor, X, PanelLeftClose, PanelLeftOpen, AlertTriangle, Mail,
 } from 'lucide-react';
 import { api } from '../../api.js';
 import { PageLoading, ErrorBox, Modal, Spinner, useToast } from '../../ui.jsx';
@@ -13,15 +13,17 @@ import QuestionsTab from './QuestionsTab.jsx';
 import DesignTab from './DesignTab.jsx';
 import SettingsTab from './SettingsTab.jsx';
 import ShareTab from './ShareTab.jsx';
+import EmailTab from './EmailTab.jsx';
 import ResponsesTab from '../responses/ResponsesTab.jsx';
 
 // تبويبات بعرض كامل بدون المعاينة الجانبية
-const WIDE = ['share', 'responses'];
+const WIDE = ['share', 'responses', 'email'];
 
 const TABS = [
   { id: 'questions', label: 'الأسئلة', icon: ListChecks },
   { id: 'design', label: 'التصميم', icon: Palette },
   { id: 'settings', label: 'الإعدادات', icon: Settings2 },
+  { id: 'email', label: 'رسالة البريد', icon: Mail },
   { id: 'share', label: 'المشاركة', icon: Share2 },
   { id: 'responses', label: 'الإجابات', icon: MessageSquareText },
 ];
@@ -75,7 +77,7 @@ export default function SurveyBuilder() {
     api.get(`/api/admin/surveys/${id}`)
       .then((s) => {
         setSurvey(s);
-        const d = { title: s.title, schema: s.schema, theme: s.theme || {}, settings: s.settings || {} };
+        const d = { title: s.title, schema: s.schema, theme: s.theme || {}, settings: s.settings || {}, email: s.email };
         latest.current = d;
         setDraftState(d);
       })
@@ -230,6 +232,7 @@ export default function SurveyBuilder() {
             className={`flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition
               ${tab === t ? 'bg-white text-slate-900 shadow' : 'text-slate-500 hover:text-slate-700'}`}>
             <Icon size={16} /> {label}
+            {t === 'email' && <span className={`h-2 w-2 rounded-full ${draft.email?.enabled ? 'bg-emerald-500' : 'bg-slate-300'}`} title={draft.email?.enabled ? 'الإرسال مفعّل' : 'الإرسال مقفل'} />}
             {t === 'responses' && survey.response_count > 0 && <span className="chip bg-brand-600 text-white">{survey.response_count}</span>}
           </button>
         ))}
@@ -244,6 +247,7 @@ export default function SurveyBuilder() {
           )}
           {tab === 'design' && <DesignTab draft={draft} setDraft={setDraft} program={survey.program} />}
           {tab === 'settings' && <SettingsTab draft={draft} setDraft={setDraft} />}
+          {tab === 'email' && <EmailTab surveyId={id} draft={draft} setDraft={setDraft} />}
           {tab === 'share' && <ShareTab survey={survey} onSurvey={setSurvey} primary={form.theme.primary} />}
           {tab === 'responses' && <ResponsesTab survey={survey} title={draft.title} onCountChange={(n) => setSurvey((s) => ({ ...s, response_count: n }))} />}
         </div>
