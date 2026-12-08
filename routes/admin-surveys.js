@@ -255,7 +255,7 @@ router.post('/surveys/:id/email/preview', h(async (req, res) => {
 
 // إرسال معاينة (بإجابات وهمية) لإيميلات يحددها المنظم فقط — ما تروح لأي مشارك
 router.post('/surveys/:id/email/test', h(async (req, res) => {
-  const list = [...new Set((Array.isArray(req.body.to) ? req.body.to : String(req.body.to || '').split(/[s,;،]+/))
+  const list = [...new Set((Array.isArray(req.body.to) ? req.body.to : String(req.body.to || '').split(/[\s,;،]+/))
     .map((x) => clean(x, 200).toLowerCase()).filter(Boolean))];
   if (!list.length) throw httpError(400, 'اكتب إيميل واحد على الأقل للمعاينة.');
   if (list.length > 5) throw httpError(400, 'الحد ٥ إيميلات في المرة.');
@@ -271,6 +271,61 @@ router.post('/surveys/:id/email/test', h(async (req, res) => {
   }
   if (!sent.length) throw httpError(502, 'تعذر الإرسال: ' + failed[0].error);
   res.json({ sent, failed });
+}));
+
+// ---------- إرسال الرسالة لجميع المسجلين (بزر وتأكيد من المنظم) ----------
+// كل إيميل ياخذ الرسالة مرة وحدة حتى لو سجّل أكثر من مرة. نفس الرسالة بالضبط، بإجابات الشخص.
+// كل عملية إرسال لها معرّف (runId)، فلو انقطعت تكمل من حيث وقفت بدون تكرار.
+const PENDING = `r.survey_id = $1 and (r.meta->>'bulk_run' is distinct from $2 or r.meta->>'bulk' = 'failed')`;
+
+router.get('/surveys/:id/email/audience', h(async (req, res) => {
+  const s = await surveyMail.loadContext(req.params.id);
+  if (!s) throw httpError(404, 'الاستبيان غير موجود.');
+  const cfg = surveyMail.emailConfig(s.email);
+  const { rows } = await db.query(
+    `select r.answers, v.schema from public.responses r
+       join public.survey_versions v on v.survey_id = r.survey_id and v.version = r.version where r.survey_id = $1`,
+    [req.params.id]);
+  const emails = new Set(rows.map((r) => surveyMail.recipientFor(r.schema, cfg, r.answers)).filter(Boolean));
+  res.set('Cache-Control', 'no-store');
+  res.json({ responses: rows.length, recipients: emails.size, mailConfigured: require('../lib/mailer').mailEnabled });
+}));
+
+router.post('/surveys/:id/email/send-all', h(async (req, res) => {
+  const run = clean(req.body.runId, 40);
+  if (!/^[a-z0-9-]{8,40}$/.test(run)) throw httpError(400, 'معرّف الإرسال غير صحيح.');
+  if (!require('../lib/mailer').mailEnabled) throw httpError(503, 'إعدادات البريد غير مكتملة على الخادم.');
+  const s = await surveyMail.loadContext(req.params.id);
+  if (!s) throw httpError(404, 'الاستبيان غير موجود.');
+  const cfg = surveyMail.emailConfig(s.email);
+  const { rows: batch } = await db.query(
+    `select r.id, r.answers, v.schema from public.responses r
+       join public.survey_versions v on v.survey_id = r.survey_id and v.version = r.version
+      where ${PENDING} order by r.number limit 3`,
+    [req.params.id, run]);
+  const mark = (id, status, to, error) => db.query(
+    `update public.responses set meta = meta || jsonb_build_object('bulk_run', $2::text, 'bulk', $3::text,
+       'bulk_to', $4::text, 'bulk_error', $5::text, 'bulk_at', now()) where id = $1`,
+    [id, run, status, to, error ? String(error).slice(0, 300) : null]);
+  const result = { sent: 0, no_email: 0, duplicate: 0, failed: 0 };
+  let error = null;
+  for (const r of batch) {
+    const to = surveyMail.recipientFor(r.schema, cfg, r.answers);
+    if (!to) { await mark(r.id, 'no_email', null); result.no_email++; continue; }
+    const { rowCount: dup } = await db.query(
+      `select 1 from public.responses where survey_id = $1 and meta->>'bulk_run' = $2 and meta->>'bulk' = 'sent' and meta->>'bulk_to' = $3 limit 1`,
+      [req.params.id, run, to]);
+    if (dup) { await mark(r.id, 'duplicate', to); result.duplicate++; continue; }
+    const d = await surveyMail.deliver({ survey: s, schema: r.schema, answers: r.answers, origin: originOf(req), to });
+    await mark(r.id, d.status, to, d.error);
+    result[d.status]++;
+    if (d.status === 'failed') { error = d.error; break; } // نوقف ونخلي المنظم يقرر (مثلاً حد Gmail اليومي)
+  }
+  // الباقي (بدون اللي فشلت في هذي الدفعة، عشان ما ندخل في تكرار لا نهائي)
+  const { rows: left } = await db.query(
+    `select count(*)::int n from public.responses r where ${PENDING} and not coalesce(r.meta->>'bulk_run' = $2 and r.meta->>'bulk' = 'failed', false)`,
+    [req.params.id, run]);
+  res.json({ ...result, remaining: left[0].n, error });
 }));
 
 // ---------- الإجابات ----------

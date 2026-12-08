@@ -1,6 +1,6 @@
 // تبويب رسالة البريد: تشغيل/إيقاف الإرسال، محتوى الرسالة، معاينة حية، وإرسال معاينة لإيميلات يحددها المنظم
 import { useEffect, useRef, useState } from 'react';
-import { Mail, Power, PenLine, Eye, Send, Braces, AlertTriangle, Info } from 'lucide-react';
+import { Mail, Power, PenLine, Eye, Send, Braces, AlertTriangle, Info, Users } from 'lucide-react';
 import { api } from '../../api.js';
 import { Modal, Spinner, useToast } from '../../ui.jsx';
 import RichText from './RichText.jsx';
@@ -18,7 +18,115 @@ function Section({ icon: Icon, title, children, tone }) {
   );
 }
 
-export default function EmailTab({ surveyId, draft, setDraft }) {
+// إرسال الرسالة لجميع المسجلين: تأكيد، ثم دفعات صغيرة مع شريط تقدّم، ويكمل من حيث وقف لو انقطع
+function SendAll({ surveyId, flush }) {
+  const toast = useToast();
+  const key = `bulk_run_${surveyId}`;
+  const [aud, setAud] = useState(null);
+  const [confirm, setConfirm] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [run, setRun] = useState(null); // { sent, no_email, duplicate, failed, remaining, error, active }
+  const [unfinished, setUnfinished] = useState(() => Boolean(localStorage.getItem(key)));
+  const stop = useRef(false);
+
+  async function open() {
+    setLoading(true);
+    try {
+      await flush?.();
+      setAud(await api.get(`/api/admin/surveys/${surveyId}/email/audience`));
+      setConfirm(true);
+    } catch (e) { toast(e.message, 'error'); } finally { setLoading(false); }
+  }
+
+  async function start(resume) {
+    setConfirm(false);
+    let id = resume && localStorage.getItem(key);
+    if (!id) { id = crypto.randomUUID(); localStorage.setItem(key, id); }
+    setUnfinished(true);
+    stop.current = false;
+    const tot = { sent: 0, no_email: 0, duplicate: 0, failed: 0, remaining: null, error: null, active: true };
+    setRun({ ...tot });
+    try {
+      for (;;) {
+        const r = await api.post(`/api/admin/surveys/${surveyId}/email/send-all`, { runId: id });
+        for (const k of ['sent', 'no_email', 'duplicate', 'failed']) tot[k] += r[k];
+        tot.remaining = r.remaining;
+        tot.error = r.error;
+        setRun({ ...tot });
+        if (r.error || r.remaining === 0 || stop.current) break;
+      }
+    } catch (e) {
+      tot.error = e.message;
+    }
+    tot.active = false;
+    setRun({ ...tot });
+    if (!tot.error && tot.remaining === 0) {
+      localStorage.removeItem(key);
+      setUnfinished(false);
+      toast(`تم الإرسال إلى ${tot.sent} شخص`);
+    }
+  }
+
+  const done = run ? run.sent + run.no_email + run.duplicate + run.failed : 0;
+  const pct = run && run.remaining != null ? Math.round((done / Math.max(1, done + run.remaining)) * 100) : 0;
+
+  return (
+    <section className="card space-y-4 p-6">
+      <h2 className="flex items-center gap-2 font-bold text-slate-900"><Users size={18} className="text-brand-500" /> إرسال الرسالة لجميع المسجلين</h2>
+      <p className="text-xs leading-6 text-slate-500">
+        يرسل الرسالة المحفوظة الحالية لكل من عبّى الاستبيان (قبل وبعد)، بإجاباته هو. كل إيميل تصله مرة وحدة حتى لو سجّل أكثر من مرة.
+        ما يحتاج تشغيل الإرسال التلقائي فوق.
+      </p>
+
+      {run && (
+        <div className="space-y-2 rounded-xl bg-slate-50 p-4 text-sm">
+          <div className="h-2 overflow-hidden rounded-full bg-slate-200">
+            <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${run.active && run.remaining == null ? 3 : pct}%` }} />
+          </div>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-slate-600">
+            <span>انرسلت: <b className="text-emerald-700">{run.sent}</b></span>
+            {run.duplicate > 0 && <span>مكرر (ما تكرر الإرسال): <b>{run.duplicate}</b></span>}
+            {run.no_email > 0 && <span>بدون بريد صحيح: <b>{run.no_email}</b></span>}
+            {run.failed > 0 && <span>فشل: <b className="text-red-600">{run.failed}</b></span>}
+            {run.remaining != null && <span>باقي: <b>{run.remaining}</b></span>}
+          </div>
+          {run.error && <p className="flex items-start gap-2 text-xs text-red-600"><AlertTriangle size={14} className="mt-0.5 shrink-0" /> توقف الإرسال: {run.error}</p>}
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        {run?.active ? (
+          <button className="btn-secondary" onClick={() => { stop.current = true; }}><Spinner /> جاري الإرسال… إيقاف</button>
+        ) : (
+          <>
+            {unfinished && <button className="btn-primary" onClick={() => start(true)}><Send size={16} /> كمّل الإرسال اللي وقف</button>}
+            <button className={unfinished ? 'btn-secondary' : 'btn-primary'} disabled={loading} onClick={open}>
+              {loading ? <Spinner /> : <Users size={16} />} إرسال لجميع المسجلين
+            </button>
+          </>
+        )}
+      </div>
+
+      <Modal open={confirm} onClose={() => setConfirm(false)} title="تأكيد الإرسال لجميع المسجلين">
+        {aud && (
+          <div className="space-y-3 text-sm leading-7 text-slate-700">
+            {!aud.mailConfigured && <p className="rounded-lg bg-red-50 p-3 text-red-700">إعدادات البريد غير مكتملة على الخادم، ما راح يمديه يرسل.</p>}
+            <p>بتنرسل الرسالة الحالية (المحفوظة) إلى <b className="text-lg text-brand-600">{aud.recipients}</b> شخص، من أصل {aud.responses} إجابة.</p>
+            <p className="text-xs text-slate-500">تأكد إنك راجعت النص وجرّبت «إرسال معاينة». ما تقدر تسترجع الرسائل بعد ما تنرسل.</p>
+          </div>
+        )}
+        <div className="mt-5 flex gap-2">
+          <button className="btn-primary flex-1" disabled={!aud?.recipients || !aud?.mailConfigured} onClick={() => start(false)}>
+            نعم، أرسل لـ {aud?.recipients ?? 0} شخص
+          </button>
+          <button className="btn-secondary flex-1" onClick={() => setConfirm(false)}>إلغاء</button>
+        </div>
+      </Modal>
+    </section>
+  );
+}
+
+export default function EmailTab({ surveyId, draft, setDraft, flush }) {
   const toast = useToast();
   const e = draft.email || {};
   const set = (patch) => setDraft((d) => ({ ...d, email: { ...d.email, ...patch } }));
@@ -159,6 +267,8 @@ export default function EmailTab({ surveyId, draft, setDraft }) {
             </button>
           </div>
         </Section>
+
+        <SendAll surveyId={surveyId} flush={flush} />
       </div>
 
       {/* المعاينة */}

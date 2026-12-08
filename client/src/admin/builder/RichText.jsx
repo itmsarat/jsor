@@ -3,7 +3,9 @@ import { useEffect } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { Placeholder } from '@tiptap/extensions';
-import { Bold, Italic, Underline, LinkHorizontal, List, ListOrdered, Heading2, Quote, RemoveFormatting } from 'lucide-react';
+import TextAlign from '@tiptap/extension-text-align';
+import { Bold, Italic, Underline, LinkHorizontal, List, ListOrdered, Heading2, Quote, RemoveFormatting,
+  TextAlignEnd, TextAlignCenter, TextAlignStart, TextAlignJustify } from 'lucide-react';
 
 const toHtml = (editor) => (editor.isEmpty ? '' : editor.getHTML());
 
@@ -27,6 +29,7 @@ export default function RichText({ value, onChange, placeholder = 'اكتب هن
         link: { openOnClick: false, autolink: true, protocols: ['https', 'mailto', 'tel'], defaultProtocol: 'https' },
       }),
       Placeholder.configure({ placeholder }),
+      TextAlign.configure({ types: ['heading', 'paragraph'], alignments: ['right', 'center', 'left', 'justify'], defaultAlignment: 'right' }),
     ],
     content: value || '',
     editorProps: { attributes: { dir: 'rtl' } },
@@ -63,7 +66,13 @@ export default function RichText({ value, onChange, placeholder = 'اكتب هن
         <Btn title="قائمة مرقّمة" on={editor.isActive('orderedList')} onClick={() => c().toggleOrderedList().run()}><ListOrdered size={15} /></Btn>
         {!minimal && <Btn title="عنوان" on={editor.isActive('heading')} onClick={() => c().toggleHeading({ level: 3 }).run()}><Heading2 size={15} /></Btn>}
         {!minimal && <Btn title="اقتباس" on={editor.isActive('blockquote')} onClick={() => c().toggleBlockquote().run()}><Quote size={15} /></Btn>}
-        <Btn title="إزالة التنسيق" onClick={() => c().unsetAllMarks().clearNodes().run()}><RemoveFormatting size={15} /></Btn>
+        <span className="mx-1 h-4 w-px bg-slate-200" />
+        {[['right', 'محاذاة لليمين', TextAlignEnd], ['center', 'توسيط', TextAlignCenter], ['left', 'محاذاة لليسار', TextAlignStart], ['justify', 'ضبط من الجهتين', TextAlignJustify]].map(([a, t, I]) => (
+          <Btn key={a} title={t} on={a === 'right' ? !['center', 'left', 'justify'].some((x) => editor.isActive({ textAlign: x })) : editor.isActive({ textAlign: a })}
+            onClick={() => c().setTextAlign(a).run()}><I size={15} /></Btn>
+        ))}
+        <span className="mx-1 h-4 w-px bg-slate-200" />
+        <Btn title="إزالة التنسيق" onClick={() => c().unsetAllMarks().clearNodes().unsetTextAlign().run()}><RemoveFormatting size={15} /></Btn>
       </div>
       <EditorContent editor={editor} className="rich" />
     </div>

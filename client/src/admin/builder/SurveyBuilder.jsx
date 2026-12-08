@@ -247,7 +247,7 @@ export default function SurveyBuilder() {
           )}
           {tab === 'design' && <DesignTab draft={draft} setDraft={setDraft} program={survey.program} />}
           {tab === 'settings' && <SettingsTab draft={draft} setDraft={setDraft} />}
-          {tab === 'email' && <EmailTab surveyId={id} draft={draft} setDraft={setDraft} />}
+          {tab === 'email' && <EmailTab surveyId={id} draft={draft} setDraft={setDraft} flush={doSave} />}
           {tab === 'share' && <ShareTab survey={survey} onSurvey={setSurvey} primary={form.theme.primary} />}
           {tab === 'responses' && <ResponsesTab survey={survey} title={draft.title} onCountChange={(n) => setSurvey((s) => ({ ...s, response_count: n }))} />}
         </div>
