@@ -177,7 +177,9 @@ export default function EmailTab({ surveyId, draft, setDraft, flush }) {
       const r = await api.post(`/api/admin/surveys/${surveyId}/email/test`, {
         to, email: { ...e, enabled: true }, schema: draft.schema, title: draft.title, theme: draft.theme,
       });
-      toast(`انرسلت المعاينة إلى: ${r.sent.join('، ')}`);
+      const real = r.sent.filter((x) => x.real).map((x) => x.to), fake = r.sent.filter((x) => !x.real).map((x) => x.to);
+      if (real.length) toast(`انرسلت بإجاباته الحقيقية (سبق وعبّى): ${real.join('، ')}`);
+      if (fake.length) toast(`انرسلت بإجابات وهمية (ما عبّى الاستبيان): ${fake.join('، ')}`);
       if (r.failed?.length) toast(`ما انرسلت إلى: ${r.failed.map((f) => f.to).join('، ')}`, 'error');
     } catch (err) {
       toast(err.message, 'error');
@@ -257,7 +259,7 @@ export default function EmailTab({ surveyId, draft, setDraft, flush }) {
         {/* إرسال معاينة */}
         <Section icon={Send} title="إرسال معاينة لإيميلاتك">
           <p className="text-xs leading-6 text-slate-500">
-            تنرسل فقط للإيميلات اللي تكتبها هنا (حتى ٥، افصل بينها بفاصلة)، بإجابات وهمية وعنوان يبدأ بـ«[معاينة]». ما تروح لأي مشارك، وتشتغل حتى لو الإرسال مقفل.
+            تنرسل فقط للإيميلات اللي تكتبها هنا (حتى ٥، افصل بينها بفاصلة)، وعنوانها يبدأ بـ«[معاينة]». إذا الإيميل سبق وعبّى الاستبيان تجيه بإجاباته الحقيقية (مثل اسمه)، وإذا ما عبّى تجيه بإجابات وهمية. ما تروح لأي مشارك، وتشتغل حتى لو الإرسال مقفل.
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <input className="input flex-1" dir="ltr" value={to} placeholder="name@example.com, other@example.com"

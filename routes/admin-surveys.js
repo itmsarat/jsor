@@ -234,14 +234,15 @@ function cleanEmail(e) {
 const originOf = (req) => `${req.protocol}://${req.get('host')}`;
 
 // تجهيز رسالة بإجابات وهمية (للمعاينة والتجربة) حسب إعدادات المسودة الحالية
-async function sampleMessage(req) {
+// realAnswers: إجابات حقيقية (لو المعاينة لبريد سبق وعبّى الاستبيان)، وإلا إجابات وهمية
+async function sampleMessage(req, realAnswers) {
   const s = await surveyMail.loadContext(req.params.id);
   if (!s) throw httpError(404, 'الاستبيان غير موجود.');
   const schema = req.body.schema && Array.isArray(req.body.schema.sections) ? req.body.schema
     : (await db.query('select schema from public.surveys where id = $1', [req.params.id])).rows[0].schema;
   const cfg = surveyMail.emailConfig(req.body.email ? cleanEmail(req.body.email) : s.email);
-  const answers = {};
-  (schema.sections || []).flatMap((x) => x.items || []).forEach((i) => { if (S.isInput(i.type)) answers[i.id] = `(${String(i.title || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() || 'إجابة'})`; });
+  const answers = realAnswers ? { ...realAnswers } : {};
+  if (!realAnswers) (schema.sections || []).flatMap((x) => x.items || []).forEach((i) => { if (S.isInput(i.type)) answers[i.id] = `(${String(i.title || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() || 'إجابة'})`; });
   const msg = surveyMail.render({
     title: clean(req.body.title, 200) || s.title, programName: s.program_name, logoUrl: s.logo_url,
     theme: { ...(s.program_theme || {}), ...(req.body.theme || s.theme || {}) }, schema, answers, origin: originOf(req),
@@ -253,7 +254,8 @@ router.post('/surveys/:id/email/preview', h(async (req, res) => {
   res.json(await sampleMessage(req));
 }));
 
-// إرسال معاينة (بإجابات وهمية) لإيميلات يحددها المنظم فقط — ما تروح لأي مشارك
+// إرسال معاينة لإيميلات يحددها المنظم فقط — ما تروح لأي مشارك.
+// لو الإيميل سبق وعبّى الاستبيان، تطلع المعاينة بإجاباته الحقيقية (آخر إجابة له) عشان يتأكد من المنشن.
 router.post('/surveys/:id/email/test', h(async (req, res) => {
   const list = [...new Set((Array.isArray(req.body.to) ? req.body.to : String(req.body.to || '').split(/[\s,;،]+/))
     .map((x) => clean(x, 200).toLowerCase()).filter(Boolean))];
@@ -261,12 +263,24 @@ router.post('/surveys/:id/email/test', h(async (req, res) => {
   if (list.length > 5) throw httpError(400, 'الحد ٥ إيميلات في المرة.');
   const bad = list.filter((x) => !surveyMail.EMAIL_RE.test(x));
   if (bad.length) throw httpError(400, 'إيميل غير صحيح: ' + bad.join('، '));
-  const { subject, html, fromName } = await sampleMessage(req);
   const { sendMail, mailEnabled } = require('../lib/mailer');
   if (!mailEnabled) throw httpError(503, 'إعدادات البريد غير مكتملة على الخادم.');
+  const s = await surveyMail.loadContext(req.params.id);
+  if (!s) throw httpError(404, 'الاستبيان غير موجود.');
+  const cfg = surveyMail.emailConfig(req.body.email ? cleanEmail(req.body.email) : s.email);
+  const { rows } = await db.query(
+    `select r.answers, v.schema from public.responses r
+       join public.survey_versions v on v.survey_id = r.survey_id and v.version = r.version
+      where r.survey_id = $1 order by r.number desc`, [req.params.id]);
+  const found = new Map();
+  for (const r of rows) {
+    const to = surveyMail.recipientFor(r.schema, cfg, r.answers);
+    if (to && list.includes(to) && !found.has(to)) found.set(to, r.answers);
+  }
   const sent = [], failed = [];
   for (const to of list) {
-    try { await sendMail({ to, subject: '[معاينة] ' + subject, html, fromName }); sent.push(to); }
+    const { subject, html, fromName } = await sampleMessage(req, found.get(to));
+    try { await sendMail({ to, subject: '[معاينة] ' + subject, html, fromName }); sent.push({ to, real: found.has(to) }); }
     catch (e) { failed.push({ to, error: e.message }); }
   }
   if (!sent.length) throw httpError(502, 'تعذر الإرسال: ' + failed[0].error);
