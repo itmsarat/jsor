@@ -1,6 +1,6 @@
 // تبويب رسالة البريد: تشغيل/إيقاف الإرسال، محتوى الرسالة، معاينة حية، وإرسال معاينة لإيميلات يحددها المنظم
 import { useEffect, useRef, useState } from 'react';
-import { Mail, Power, PenLine, Eye, Send, Braces, AlertTriangle, Info, Users } from 'lucide-react';
+import { Mail, Power, PenLine, Eye, Send, AlertTriangle, Info, Users, AtSign } from 'lucide-react';
 import { api } from '../../api.js';
 import { Modal, Spinner, useToast } from '../../ui.jsx';
 import RichText from './RichText.jsx';
@@ -126,33 +126,48 @@ function SendAll({ surveyId, flush }) {
   );
 }
 
+// أزرار المنشن: الضغط يحط {{اسم السؤال}} في مكان المؤشر
+function Mentions({ names, onPick, hint }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="flex items-center gap-1 text-[11px] font-bold text-slate-500"><AtSign size={13} /> {hint}</span>
+      {names.map((n, k) => (
+        <button key={n + k} type="button" title={`{{${n}}}`} onMouseDown={(ev) => ev.preventDefault()} onClick={() => onPick(n)}
+          className="max-w-[200px] truncate rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-xs font-bold text-brand-700 transition hover:bg-brand-600 hover:text-white">
+          @{n}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function EmailTab({ surveyId, draft, setDraft, flush }) {
   const toast = useToast();
   const e = draft.email || {};
   const set = (patch) => setDraft((d) => ({ ...d, email: { ...d.email, ...patch } }));
   const editor = useRef(null);
   const subjectRef = useRef(null);
-  const [lastField, setLastField] = useState('body');
   const [confirmOn, setConfirmOn] = useState(false);
 
   const all = draft.schema.sections.flatMap((s) => s.items || []);
   const questions = all.filter((i) => !INPUTS_SKIP.includes(i.type) && stripTags(i.title));
   const recipientChoices = all.filter((i) => ['email', 'short'].includes(i.type));
-  const recipient = recipientChoices.find((i) => i.id === e.emailItem) || all.find((i) => i.type === 'email');
+  const recipient = recipientChoices.find((i) => i.id === e.emailItem) || all.find((i) => i.type === 'email')
+    || all.find((i) => i.type === 'short' && /بريد|ايميل|إيميل|e-?mail/i.test(stripTags(i.title)));
+  const mentionNames = ['الاستبيان', 'البرنامج', ...questions.map((q) => stripTags(q.title))];
 
-  // إدراج متغير في مكان المؤشر (العنوان أو نص الرسالة)
-  function insert(name) {
+  // إدراج منشن في مكان المؤشر
+  function insertSubject(name) {
     const token = `{{${name}}}`;
-    if (lastField === 'subject' && subjectRef.current) {
+    if (subjectRef.current) {
       const el = subjectRef.current;
       const a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? a;
       const v = (e.subject || '').slice(0, a) + token + (e.subject || '').slice(b);
       set({ subject: v.slice(0, 200) });
       requestAnimationFrame(() => { el.focus(); el.setSelectionRange(a + token.length, a + token.length); });
-    } else if (editor.current) {
-      editor.current.chain().focus().insertContent(token).run();
     }
   }
+  const insertBody = (name) => editor.current?.chain().focus().insertContent(`{{${name}}}`).run();
 
   // ---------- المعاينة الحية ----------
   const [preview, setPreview] = useState(null);
@@ -232,27 +247,17 @@ export default function EmailTab({ surveyId, draft, setDraft, flush }) {
             <input className="input" maxLength={80} value={e.fromName || ''} placeholder="(اسم البرنامج)"
               onChange={(ev) => set({ fromName: ev.target.value })} />
           </label>
-          <label className="block">
+          <div>
             <span className="label">عنوان الرسالة</span>
-            <input ref={subjectRef} className="input" maxLength={200} value={e.subject || ''} onFocus={() => setLastField('subject')}
+            <input ref={subjectRef} className="input" maxLength={200} value={e.subject || ''}
               onChange={(ev) => set({ subject: ev.target.value })} />
-          </label>
-          <div onFocusCapture={() => setLastField('body')}>
-            <span className="label">نص الرسالة</span>
-            <RichText value={e.body} onChange={(body) => set({ body })} onEditor={(ed) => { editor.current = ed; }} placeholder="اكتب نص الرسالة…" />
+            <div className="mt-2"><Mentions names={mentionNames} onPick={insertSubject} hint="منشن في العنوان:" /></div>
           </div>
-          <div className="rounded-xl bg-slate-50 p-3">
-            <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-slate-600">
-              <Braces size={14} /> إدراج متغير في {lastField === 'subject' ? 'العنوان' : 'النص'} (يتبدّل بإجابة الشخص):
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {['الاستبيان', 'البرنامج', ...questions.map((q) => stripTags(q.title))].map((n, k) => (
-                <button key={n + k} type="button" onMouseDown={(ev) => ev.preventDefault()} onClick={() => insert(n)}
-                  className="max-w-[220px] truncate rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-brand-400 hover:text-brand-600">
-                  {n}
-                </button>
-              ))}
-            </div>
+          <div>
+            <span className="label">نص الرسالة</span>
+            <RichText value={e.body} onChange={(body) => set({ body })} onEditor={(ed) => { editor.current = ed; }} placeholder="اكتب نص الرسالة…"
+              extra={<Mentions names={mentionNames} onPick={insertBody} hint="منشن:" />} />
+            <p className="mt-1.5 text-[11px] text-slate-400">حط المؤشر في المكان اللي تبيه واضغط المنشن. يتبدّل في الرسالة بإجابة الشخص (مثلاً اسمه).</p>
           </div>
         </Section>
 

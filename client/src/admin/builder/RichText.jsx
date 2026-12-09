@@ -18,7 +18,7 @@ function Btn({ on, onClick, title, children }) {
   );
 }
 
-export default function RichText({ value, onChange, placeholder = 'اكتب هنا…', minimal = false, className = '', onEditor }) {
+export default function RichText({ value, onChange, placeholder = 'اكتب هنا…', minimal = false, className = '', onEditor, extra }) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -74,6 +74,7 @@ export default function RichText({ value, onChange, placeholder = 'اكتب هن
         <span className="mx-1 h-4 w-px bg-slate-200" />
         <Btn title="إزالة التنسيق" onClick={() => c().unsetAllMarks().clearNodes().unsetTextAlign().run()}><RemoveFormatting size={15} /></Btn>
       </div>
+      {extra && <div className="border-b border-slate-100 bg-slate-50/70 px-2 py-1.5">{extra}</div>}
       <EditorContent editor={editor} className="rich" />
     </div>
   );

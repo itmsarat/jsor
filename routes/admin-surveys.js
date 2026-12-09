@@ -274,8 +274,9 @@ router.post('/surveys/:id/email/test', h(async (req, res) => {
       where r.survey_id = $1 order by r.number desc`, [req.params.id]);
   const found = new Map();
   for (const r of rows) {
-    const to = surveyMail.recipientFor(r.schema, cfg, r.answers);
-    if (to && list.includes(to) && !found.has(to)) found.set(to, r.answers);
+    // نلقى الشخص بإيميله في سؤال البريد، أو في أي سؤال ثاني كتب فيه إيميله
+    const mine = new Set([surveyMail.recipientFor(r.schema, cfg, r.answers), ...surveyMail.emailsIn(r.answers)]);
+    for (const to of mine) if (to && list.includes(to) && !found.has(to)) found.set(to, r.answers);
   }
   const sent = [], failed = [];
   for (const to of list) {
